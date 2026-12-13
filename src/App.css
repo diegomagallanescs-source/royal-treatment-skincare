@@ -1288,7 +1288,7 @@
 }
 
 /* Grid */
-.svc-grid-wrap {
+.container.svc-grid-wrap {
   padding-bottom: 4rem;
 }
 
@@ -1315,12 +1315,6 @@
   border-color: rgba(0, 104, 185, 0.22);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
-}
-
-/* Add-on cards get a subtle tint to distinguish them */
-.svc-card--addon {
-  background-color: var(--gold-pale);
-  border-color: rgba(0, 104, 185, 0.12);
 }
 
 .svc-card-top {
