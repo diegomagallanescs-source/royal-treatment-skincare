@@ -4,7 +4,9 @@
 .monthly-banner {
   background-color: var(--charcoal);
   color: var(--cream);
-  padding: 0.6rem 1.5rem;
+  /* Match the navbar's content box (max-width 1180px + 2rem side padding)
+     so the text starts at the logo and ends at the Book button */
+  padding: 0.6rem max(2rem, calc((100% - 1180px) / 2 + 2rem));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,7 +18,8 @@
 }
 
 .monthly-banner p {
-  text-align: center;
+  flex: 1;
+  text-align: justify;
 }
 
 .monthly-banner a {
@@ -35,7 +38,7 @@
 
 .banner-close {
   position: absolute;
-  right: 1.25rem;
+  right: 0.4rem;
   background: none;
   border: none;
   color: var(--gray-light);
@@ -1714,6 +1717,10 @@
     padding: 0.85rem 1.25rem;
   }
 
+  .monthly-banner {
+    padding: 0.75rem 1.25rem;
+  }
+
   .navbar-logo img {
     width: 58px;
   }
@@ -1841,7 +1848,6 @@
 @media (max-width: 600px) {
   .monthly-banner {
     flex-wrap: wrap;
-    padding: 0.75rem 2.5rem 0.75rem 1rem;
     font-size: 0.75rem;
     text-align: center;
   }
