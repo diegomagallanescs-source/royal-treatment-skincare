@@ -36,6 +36,8 @@ export default function BookingPage() {
   const [date, setDate] = useState(null)
   const [time, setTime] = useState(null)
   const [details, setDetails] = useState({ firstName: '', lastName: '', phone: '', website: '' })
+  // Text-message opt-in. Front end only for now: not sent to the API yet.
+  const [smsOptIn, setSmsOptIn] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null) // ApiError for unexpected failures
@@ -273,6 +275,15 @@ export default function BookingPage() {
                     required
                   />
                 </Field>
+
+                {/* Opt-in only: unchecked by default, never required to book */}
+                <label className="bk-consent">
+                  <input type="checkbox" checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} />
+                  <span>
+                    I agree to receive text messages about my appointment, like confirmations and reminders.
+                    <small className="bk-muted"> Message and data rates may apply. Reply STOP to opt out.</small>
+                  </span>
+                </label>
 
                 {/* Honeypot: invisible to people, irresistible to bots */}
                 <div className="bk-hp" aria-hidden="true">

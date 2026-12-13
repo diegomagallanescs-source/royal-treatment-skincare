@@ -378,6 +378,26 @@
 .bk-field.has-error input { border-color: #c0392b; }
 .bk-field-error { color: #c0392b; font-size: 0.8rem; }
 .bk-field small { font-size: 0.78rem; }
+.bk-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  cursor: pointer;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--cream-medium);
+}
+.bk-consent input {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.bk-consent small { display: block; font-size: 0.76rem; margin-top: 0.15rem; }
 .bk-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .bk-fineprint { font-size: 0.8rem; color: var(--gray-light); text-align: center; }
 
