@@ -5,16 +5,7 @@ export default function MonthlyBanner() {
 
   return (
     <div className="monthly-banner">
-      <p>
-        {banner.message}&nbsp;&nbsp;
-        {banner.ctaLink.startsWith('#') ? (
-          <a href={banner.ctaLink}>{banner.ctaText} →</a>
-        ) : (
-          <a href={banner.ctaLink} target="_blank" rel="noopener noreferrer">
-            {banner.ctaText} →
-          </a>
-        )}
-      </p>
+      <p>{banner.message}</p>
     </div>
   )
 }
