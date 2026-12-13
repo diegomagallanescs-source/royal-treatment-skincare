@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import './App.css'
+
+// Admin is loaded only when someone visits /rt-admin, so it isn't in the public bundle
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 import MonthlyBanner from './components/MonthlyBanner'
 import Navbar from './components/Navbar'
@@ -37,6 +40,7 @@ function ScrollTopButton() {
 
 function getPageFromHash() {
   const hash = window.location.hash
+  if (hash === '#/rt-admin' || window.location.pathname.replace(/\/$/, '') === '/rt-admin') return 'admin'
   if (hash === '#/products') return 'products'
   if (hash === '#/cancel') return 'cancel'
   if (hash === '#/services') return 'services'
@@ -63,6 +67,14 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [page])
+
+  if (page === 'admin') {
+    return (
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    )
+  }
 
   return (
     <>
