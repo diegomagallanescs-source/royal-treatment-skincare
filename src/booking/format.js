@@ -2,6 +2,21 @@ import { addDays, formatClock, fromDateKey, startOfWeek, timeToMinutes, toDateKe
 import { priceLabel } from '../data/servicesData'
 import { formatDuration } from '../utils/dateUtils'
 
+/**
+ * A short one-line subtitle from a service description: the first plain sentence,
+ * skipping bullet lines and "Heading:" lines. Returns '' when there isn't one.
+ */
+export function blurb(description, max = 105) {
+  const line = (description ?? '')
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => l && !l.startsWith('•') && !l.endsWith(':'))
+  if (!line) return ''
+  const firstSentence = line.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? line
+  const text = firstSentence.length >= 25 ? firstSentence : line
+  return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')}…` : text
+}
+
 /** "14:30" → "2:30 PM" */
 export const clock = (hhmm) => formatClock(timeToMinutes(hhmm))
 

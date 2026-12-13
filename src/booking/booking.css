@@ -142,40 +142,82 @@
 }
 .bk-featured .bk-treat-name { color: #8a6508; }
 
-.bk-cats { display: flex; flex-direction: column; border-top: 1px solid var(--cream-dark); }
-.bk-cat { border-bottom: 1px solid var(--cream-dark); }
+.bk-cats { display: flex; flex-direction: column; gap: 0.75rem; }
+
+/* Each category is its own bar */
+.bk-cat {
+  border: 1.5px solid #cdd9e8;
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(15, 40, 80, 0.06);
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.bk-cat.open { border-color: var(--gold-light); box-shadow: 0 4px 14px rgba(15, 40, 80, 0.08); }
 .bk-cat-head {
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 0.25rem;
+  gap: 1rem;
+  min-height: 60px;
+  padding: 0.9rem 1.15rem;
   background: none;
   border: none;
-  font-size: 0.95rem;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
   font-weight: 600;
   color: var(--charcoal);
+  text-align: left;
   cursor: pointer;
 }
-.bk-treat-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 1rem; }
+.bk-cat-head:hover { background: var(--cream-medium); }
+.bk-chevron { flex-shrink: 0; color: var(--gold); transition: transform 0.2s ease; }
+.bk-cat.open .bk-chevron { transform: rotate(180deg); }
+
+/* Treatments: solid white cards on a soft tinted panel */
+.bk-treat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  background: var(--cream-medium);
+  border-top: 1px solid #cdd9e8;
+}
 .bk-treat {
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.85rem 1rem;
+  min-height: 72px;
+  padding: 1rem 1.15rem;
   text-align: left;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--cream-dark);
+  border: 1.5px solid #cdd9e8;
   background: var(--white);
+  box-shadow: 0 1px 3px rgba(15, 40, 80, 0.07);
   cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.bk-treat:hover { border-color: var(--gold-light); }
-.bk-treat.selected { border-color: var(--gold); background: var(--gold-pale); }
-.bk-treat-name { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 600; color: var(--charcoal); }
-.bk-treat-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.8rem; color: var(--gray); white-space: nowrap; }
+.bk-treat:hover { border-color: var(--gold); box-shadow: 0 6px 16px rgba(15, 40, 80, 0.12); transform: translateY(-1px); }
+.bk-treat:focus-visible, .bk-cat-head:focus-visible, .bk-featured:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.bk-treat.selected { border-color: var(--gold); background: var(--gold-pale); box-shadow: 0 0 0 2px var(--gold); }
+.bk-treat-text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.bk-treat-name { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.2; color: var(--charcoal); }
+.bk-treat-sub {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--gray);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bk-treat-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; font-size: 0.82rem; color: var(--gray); white-space: nowrap; flex-shrink: 0; }
+.bk-treat-price { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; color: var(--gold); line-height: 1.1; }
+.bk-featured .bk-treat-sub { color: #6f5410; }
 
 /* ── Add-on sheet ── */
 .bk-sheet-backdrop {
@@ -585,6 +627,10 @@
   .bk-day-num { font-size: 1.1rem; }
   .bk-day-label { font-size: 0.6rem; }
   .bk-slot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bk-cat-head { min-height: 56px; padding: 0.8rem 1rem; font-size: 1.2rem; }
+  .bk-treat-list { padding: 0.6rem; }
+  .bk-treat { padding: 0.9rem 0.95rem; gap: 0.75rem; }
+  .bk-treat-name { font-size: 1.12rem; }
 
   /* Add-ons become a bottom sheet */
   .bk-sheet-backdrop { padding: 0; align-items: flex-end; }

@@ -7,7 +7,7 @@ import AddOnSheet from './AddOnSheet'
 import DateTimePicker from './DateTimePicker'
 import Confirmation from './Confirmation'
 import CallUsPanel from './CallUsPanel'
-import { clock, longDate, newRequestKey, selectionTotals, shortDate } from './format'
+import { blurb, clock, longDate, newRequestKey, selectionTotals, shortDate } from './format'
 
 const STEPS = ['Treatment', 'Add-ons', 'Date & time', 'Your details']
 
@@ -399,6 +399,7 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
         <button type="button" className="bk-featured" onClick={() => onChoose(featured.id)}>
           <span className="bk-featured-badge">✦ Facial of the Month</span>
           <span className="bk-treat-name">{featured.name}</span>
+          {blurb(featured.description) && <span className="bk-treat-sub">{blurb(featured.description)}</span>}
           <span className="bk-muted">
             {featured.durationLabel} · {featured.priceLabel}
           </span>
@@ -407,33 +408,41 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
 
       <div className="bk-cats">
         {categories.map((cat) => {
-          const items = treatments.filter((t) => t.category === cat)
+          // The Facial of the Month has its own card above, so it isn't repeated here
+          const items = treatments.filter((t) => t.category === cat && !t.isFeatured)
+          if (!items.length) return null
           const isOpen = open === cat
           return (
             <div key={cat} className={`bk-cat${isOpen ? ' open' : ''}`}>
               <button type="button" className="bk-cat-head" onClick={() => setOpen(isOpen ? null : cat)} aria-expanded={isOpen}>
                 <span>{cat}</span>
-                <span className="bk-muted">
-                  {items.length} {isOpen ? '−' : '+'}
-                </span>
+                <svg className="bk-chevron" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+                  <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
               {isOpen && (
                 <ul className="bk-treat-list">
-                  {items.map((t) => (
-                    <li key={t.id}>
-                      <button
-                        type="button"
-                        className={`bk-treat${selectedId === t.id ? ' selected' : ''}`}
-                        onClick={() => onChoose(t.id)}
-                      >
-                        <span className="bk-treat-name">{t.name}</span>
-                        <span className="bk-treat-meta">
-                          <span>{t.durationLabel}</span>
-                          <span>{t.priceLabel}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  {items.map((t) => {
+                    const sub = blurb(t.description)
+                    return (
+                      <li key={t.id}>
+                        <button
+                          type="button"
+                          className={`bk-treat${selectedId === t.id ? ' selected' : ''}`}
+                          onClick={() => onChoose(t.id)}
+                        >
+                          <span className="bk-treat-text">
+                            <span className="bk-treat-name">{t.name}</span>
+                            {sub && <span className="bk-treat-sub">{sub}</span>}
+                          </span>
+                          <span className="bk-treat-meta">
+                            <span className="bk-treat-price">{t.priceLabel}</span>
+                            <span>{t.durationLabel}</span>
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
