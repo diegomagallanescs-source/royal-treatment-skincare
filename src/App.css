@@ -2251,8 +2251,14 @@
 }
 
 /* Products collection divider */
-.products-collection-header {
-  padding: 3rem 0 0;
+.container.products-collection-header {
+  padding-top: 3rem;
+}
+
+@media (max-width: 768px) {
+  .container.products-collection-header {
+    padding-top: 2rem;
+  }
 }
 
 .products-collection-header .section-label {
