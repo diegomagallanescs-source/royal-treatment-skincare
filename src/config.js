@@ -4,6 +4,13 @@ export const STUDIO_NAME = 'Royal Treatment Skincare'
 export const STUDIO_OWNER = 'Dawn'
 export const STUDIO_PHONE = '(909) 635-5124'
 export const STUDIO_PHONE_TEL = 'tel:+19096355124'
+export const STUDIO_PHONE_SMS = 'sms:+19096355124'
+
+// Cancellations go to the bookings manager by email or text (sms: links open
+// the phone's messaging app, so nobody calls this number by accident)
+export const BOOKINGS_EMAIL = 'dmgwebdesign@gmail.com'
+export const BOOKINGS_TEXT = '(909) 636-7478'
+export const BOOKINGS_SMS = 'sms:+19096367478'
 
 /** Base URL of the API. Default: same origin (Vercel proxies /api/v1 to Railway). */
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1'

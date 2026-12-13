@@ -1,4 +1,4 @@
-import { STUDIO_PHONE, STUDIO_PHONE_TEL, bookLinkProps } from '../config'
+import { BOOKINGS_EMAIL, BOOKINGS_SMS, BOOKINGS_TEXT, STUDIO_PHONE, STUDIO_PHONE_TEL, bookLinkProps } from '../config'
 
 export default function CancelAppointment() {
   return (
@@ -16,11 +16,6 @@ export default function CancelAppointment() {
             look forward to serving you at a later date!
           </p>
 
-          <p className="cancel-page-intro cancel-online-note">
-            <strong>Booked on our website?</strong> Open the private link from your
-            confirmation screen (it’s also in the calendar invite) to cancel instantly,
-            up to 24 hours before your appointment.
-          </p>
 
           <div className="cancel-contact-cards">
 
@@ -32,16 +27,14 @@ export default function CancelAppointment() {
                 <span className="cancel-contact-icon">✉</span>
                 <span>
                   Email:{' '}
-                  <a href="mailto:dmgwebdesign@gmail.com">
-                    dmgwebdesign@gmail.com
-                  </a>
+                  <a href={`mailto:${BOOKINGS_EMAIL}`}>{BOOKINGS_EMAIL}</a>
                 </span>
               </div>
               <div className="cancel-contact-item">
                 <span className="cancel-contact-icon">✆</span>
                 <span>
                   Text:{' '}
-                  <a href="tel:9096367478">(909) 636-7478</a>
+                  <a href={BOOKINGS_SMS}>{BOOKINGS_TEXT}</a>
                 </span>
               </div>
             </div>

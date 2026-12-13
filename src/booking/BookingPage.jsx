@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './booking.css'
 import useCatalog from '../hooks/useCatalog'
 import { createBooking } from '../api/booking'
-import { STUDIO_PHONE, STUDIO_PHONE_TEL } from '../config'
+import { BOOKINGS_EMAIL, BOOKINGS_SMS, BOOKINGS_TEXT } from '../config'
 import AddOnSheet from './AddOnSheet'
 import DateTimePicker from './DateTimePicker'
 import Confirmation from './Confirmation'
@@ -300,8 +300,9 @@ export default function BookingPage() {
                   {submitting ? 'Booking…' : 'Confirm booking'}
                 </button>
                 <p className="bk-fineprint">
-                  Payment is made at the studio. You can cancel online up to 24 hours before, or call{' '}
-                  <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE}</a>.
+                  Payment is made at the studio. Need to cancel later? Email{' '}
+                  <a href={`mailto:${BOOKINGS_EMAIL}`}>{BOOKINGS_EMAIL}</a> or text{' '}
+                  <a href={BOOKINGS_SMS}>{BOOKINGS_TEXT}</a>.
                 </p>
               </form>
             )}

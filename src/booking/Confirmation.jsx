@@ -1,22 +1,22 @@
-import { useState } from 'react'
 import { calendarFileUrl } from '../api/booking'
-import { STUDIO_NAME, STUDIO_PHONE, STUDIO_PHONE_TEL } from '../config'
-import { clock, googleCalendarUrl, longDate } from './format'
+import {
+  BOOKINGS_EMAIL,
+  BOOKINGS_SMS,
+  BOOKINGS_TEXT,
+  STUDIO_NAME,
+  STUDIO_OWNER,
+  STUDIO_PHONE,
+  STUDIO_PHONE_SMS,
+} from '../config'
+import { clock, googleCalendarUrl, longDate, shortDate } from './format'
 
-/** "You're booked" — designed to be screenshot-friendly, with calendar + manage links. */
+/** "You're booked" — designed to be screenshot-friendly, with calendar links and how to cancel. */
 export default function Confirmation({ booking, onBookAnother }) {
-  const [copied, setCopied] = useState(false)
-  const manageUrl = `${window.location.origin}/#/booking/${booking.manageToken}`
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(manageUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    } catch {
-      /* clipboard blocked: the link is visible to copy by hand */
-    }
-  }
+  // Pre-filled cancellation message so the customer just hits send
+  const message = `Hi, I need to cancel my Royal Treatment appointment ${booking.confirmationCode} on ${shortDate(booking.date)} at ${clock(booking.startTime)}. Name: ${booking.firstName} ${booking.lastName}.`
+  // "?&body=" works on both iPhone and Android messaging apps
+  const textLink = (sms) => `${sms}?&body=${encodeURIComponent(message)}`
+  const emailLink = `mailto:${BOOKINGS_EMAIL}?subject=${encodeURIComponent(`Cancel appointment ${booking.confirmationCode}`)}&body=${encodeURIComponent(message)}`
 
   return (
     <section className="bk-confirm" aria-labelledby="confirm-title">
@@ -74,21 +74,25 @@ export default function Confirmation({ booking, onBookAnother }) {
           </a>
         </div>
 
-        <div className="bk-manage-box">
+        <div className="bk-cancel-box">
           <p>
-            <strong>Need to cancel?</strong> Save this private link. {booking.cancelPolicy}
+            <strong>Need to cancel?</strong> Email or text us with your name and confirmation code:
           </p>
-          <div className="bk-manage-link">
-            <code>{manageUrl}</code>
-            <button type="button" className="bk-btn bk-btn-ghost bk-btn-sm" onClick={copy}>
-              {copied ? 'Copied ✓' : 'Copy link'}
-            </button>
-          </div>
+          <ul className="bk-cancel-contacts">
+            <li>
+              <span className="bk-cancel-label">Email</span>
+              <a href={emailLink}>{BOOKINGS_EMAIL}</a>
+            </li>
+            <li>
+              <span className="bk-cancel-label">Text</span>
+              <a href={textLink(BOOKINGS_SMS)}>{BOOKINGS_TEXT}</a>
+            </li>
+            <li>
+              <span className="bk-cancel-label">Text {STUDIO_OWNER}</span>
+              <a href={textLink(STUDIO_PHONE_SMS)}>{STUDIO_PHONE}</a>
+            </li>
+          </ul>
         </div>
-
-        <p className="bk-muted bk-confirm-foot">
-          Questions? Call <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE}</a>.
-        </p>
       </div>
 
       <div className="bk-confirm-more">
