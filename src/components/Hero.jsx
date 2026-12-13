@@ -76,7 +76,7 @@ export default function Hero({ navigate }) {
         <div className="hero-buttons">
           <button
             className="hero-btn-primary"
-            onClick={() => navigate('services')}
+            onClick={() => navigate('book')}
           >
             Book Appointment
           </button>

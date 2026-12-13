@@ -58,6 +58,6 @@ export const monthlyContent = {
     image:
       "https://static.wixstatic.com/media/nsplsh_96dd59ade1744ba886aa0343a3ad88c6~mv2.jpg",
     ctaText: "Book a Consultation",
-    ctaLink: "https://www.royaltreatmentskincare.net/book-online",
+    ctaLink: "#/book?service=1", // Skin Consultation
   },
 };

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { monthlyContent } from '../monthlyContent'
+import { bookLinkProps } from '../config'
 
 export default function FeaturedProduct() {
   const { featuredProduct: fp } = monthlyContent
@@ -43,7 +44,7 @@ export default function FeaturedProduct() {
               <a href={fp.purchaseLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
                 View Product
               </a>
-              <a href="https://www.royaltreatmentskincare.net/book-online" target="_blank" rel="noopener noreferrer" className="btn-outline">
+              <a {...bookLinkProps()} className="btn-outline">
                 Book a Facial
               </a>
             </div>

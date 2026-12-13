@@ -20,6 +20,7 @@ import Footer from './components/Footer'
 import Products from './components/Products'
 import CancelAppointment from './components/CancelAppointment'
 import ServicesPage from './components/ServicesPage'
+import ServiceDetailPage from './components/ServiceDetailPage'
 import SkincarePage from './components/SkincarePage'
 
 
@@ -49,6 +50,7 @@ function getPageFromHash() {
   if (hash === '#/products') return 'products'
   if (hash === '#/cancel') return 'cancel'
   if (hash === '#/services') return 'services'
+  if (hash.startsWith('#/services/')) return 'service'
   if (hash === '#/skincare') return 'skincare'
   return 'home'
 }
@@ -89,7 +91,7 @@ export default function App() {
   return (
     <>
       <MonthlyBanner />
-      <Navbar navigate={navigate} currentPage={page} />
+      <Navbar navigate={navigate} currentPage={page === 'service' ? 'services' : page} />
 
       {page === 'book' ? (
         <Suspense fallback={<div className="page-loading" />}>
@@ -105,6 +107,8 @@ export default function App() {
         <CancelAppointment />
       ) : page === 'services' ? (
         <ServicesPage />
+      ) : page === 'service' ? (
+        <ServiceDetailPage key={routeKey} />
       ) : page === 'skincare' ? (
         <SkincarePage />
       ) : (
@@ -114,7 +118,7 @@ export default function App() {
           <Services />
           <PhotoBreak
             src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=1920&q=85&auto=format&fit=crop"
-            alt="Esthetician applying a facial treatment"
+            alt="Professional skincare serum being applied"
           />
           <Philosophy />
           <PhotoBreak

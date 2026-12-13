@@ -1,21 +1,22 @@
 import { useState } from 'react'
 import useCatalog from '../hooks/useCatalog'
 import BookLink from './BookLink'
-import { STUDIO_PHONE, STUDIO_PHONE_TEL } from '../config'
+import { STUDIO_PHONE, STUDIO_PHONE_TEL, serviceHref } from '../config'
 
 export default function ServicesPage() {
   const [activeCategory, setActiveCategory] = useState('All')
   const { catalog } = useCatalog()
   const { services, categories } = catalog
 
-  // The featured treatment ("Facial of the Month") leads the All list
+  // The featured treatment ("Facial of the Month") leads the All list,
+  // and only appears there — not repeated in its own category tab
   const featured = services.find((s) => s.isFeatured)
   const filtered =
     activeCategory === 'All'
       ? featured
         ? [featured, ...services.filter((s) => s.id !== featured.id)]
         : services
-      : services.filter((s) => s.category === activeCategory)
+      : services.filter((s) => s.category === activeCategory && !s.isFeatured)
 
   return (
     <div className="svc-page">
@@ -104,21 +105,23 @@ function ServiceCard({ svc }) {
         <span className="svc-duration">{svc.durationLabel}</span>
       </div>
 
-      {/* Description (line breaks and • bullets come from the data) */}
-      {svc.description && <p className="svc-desc">{svc.description}</p>}
+      {svc.isAddOn && <p className="svc-addon-note">Add to any facial when you book</p>}
 
-      {/* Footer: price + book */}
+      {/* Footer: price + read more + book */}
       <div className="svc-card-footer">
         <span className={`svc-price${svc.priceCents === 0 && !svc.priceFrom ? ' svc-price--free' : ''}`}>
           {svc.priceLabel}
         </span>
-        {!svc.isAddOn ? (
-          <BookLink serviceId={svc.id} className="svc-book-btn" aria-label={`Book ${svc.name}`}>
-            Book Now
-          </BookLink>
-        ) : (
-          <span className="svc-addon-note">Add to any facial when booking</span>
-        )}
+        <div className="svc-card-actions">
+          <a href={serviceHref(svc.id)} className="svc-readmore" aria-label={`Read more about ${svc.name}`}>
+            Read more
+          </a>
+          {!svc.isAddOn && (
+            <BookLink serviceId={svc.id} className="svc-book-btn" aria-label={`Book ${svc.name}`}>
+              Book Now
+            </BookLink>
+          )}
+        </div>
       </div>
 
     </article>

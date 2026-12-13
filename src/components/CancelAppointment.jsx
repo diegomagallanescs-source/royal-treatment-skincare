@@ -1,4 +1,4 @@
-import { ONLINE_BOOKING, STUDIO_PHONE, STUDIO_PHONE_TEL, bookLinkProps } from '../config'
+import { STUDIO_PHONE, STUDIO_PHONE_TEL, bookLinkProps } from '../config'
 
 export default function CancelAppointment() {
   return (
@@ -16,13 +16,11 @@ export default function CancelAppointment() {
             look forward to serving you at a later date!
           </p>
 
-          {ONLINE_BOOKING && (
-            <p className="cancel-page-intro cancel-online-note">
-              <strong>Booked on our website?</strong> Open the private link from your
-              confirmation screen (it’s also in the calendar invite) to cancel instantly,
-              up to 24 hours before your appointment.
-            </p>
-          )}
+          <p className="cancel-page-intro cancel-online-note">
+            <strong>Booked on our website?</strong> Open the private link from your
+            confirmation screen (it’s also in the calendar invite) to cancel instantly,
+            up to 24 hours before your appointment.
+          </p>
 
           <div className="cancel-contact-cards">
 

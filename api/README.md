@@ -89,8 +89,11 @@ domain** by proxying `/api`. On Vercel, add to `vercel.json`:
 { "rewrites": [{ "source": "/api/:path*", "destination": "https://<railway-domain>/api/:path*" }] }
 ```
 
-Then set `VITE_ONLINE_BOOKING=true` in the website's environment to switch the "Book" buttons
-from Wix to the new booking page.
+This repo's `vercel.json` already does that for the Railway domain. Every "Book" button on the
+site uses the built-in booking page.
+
+To run the website locally against the live API, create `.env.local` (not committed) with
+`API_PROXY_TARGET=https://royal-treatment-skincare-production.up.railway.app`, then `npm run dev`.
 
 If you'd rather call Railway directly from the browser instead, set `VITE_API_BASE_URL` on the
 website, and on the API set `Cors__AllowedOrigins=https://your-site` and `Auth__CookieSameSite=None`.

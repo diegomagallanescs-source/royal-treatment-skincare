@@ -262,8 +262,7 @@ export default function SkincarePage() {
               <blockquote className="spotlight-tip">{sp.tip}</blockquote>
               <a
                 href={sp.ctaLink}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(sp.ctaLink.startsWith('#') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                 className="btn-primary"
               >
                 {sp.ctaText}

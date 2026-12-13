@@ -35,7 +35,7 @@ export default function SkincareSpotlight() {
               {sp.tip}
             </blockquote>
 
-            <a href={sp.ctaLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            <a href={sp.ctaLink} {...(sp.ctaLink.startsWith('#') ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className="btn-primary">
               {sp.ctaText}
             </a>
           </div>
