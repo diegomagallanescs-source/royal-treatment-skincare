@@ -1,13 +1,11 @@
 export const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 
 // Facial of the Month — set to the `id` of any service below to feature it.
-// It gets a gold treatment, leads the "All" list, and has its own first tab.
+// It gets a gold treatment and leads the "All" list.
 export const FEATURED_SERVICE_ID = 3 // Acne Facial With Blue Light Therapy
-export const FEATURED_CATEGORY = 'Facial of the Month'
 
 // Categories used for the filter tabs
 export const SERVICE_CATEGORIES = [
-  FEATURED_CATEGORY,
   'All',
   'Consultations',
   'Facials',

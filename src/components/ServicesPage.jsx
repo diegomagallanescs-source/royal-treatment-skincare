@@ -4,7 +4,6 @@ import {
   SERVICE_CATEGORIES,
   BOOK_URL,
   FEATURED_SERVICE_ID,
-  FEATURED_CATEGORY,
 } from '../data/servicesData'
 
 export default function ServicesPage() {
@@ -13,9 +12,7 @@ export default function ServicesPage() {
   const featured = services.find((s) => s.id === FEATURED_SERVICE_ID)
 
   let filtered
-  if (activeCategory === FEATURED_CATEGORY) {
-    filtered = featured ? [featured] : []
-  } else if (activeCategory === 'All') {
+  if (activeCategory === 'All') {
     // Featured facial leads the list
     filtered = featured
       ? [featured, ...services.filter((s) => s.id !== featured.id)]
