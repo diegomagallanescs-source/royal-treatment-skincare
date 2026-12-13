@@ -1,13 +1,28 @@
 import { useState } from 'react'
-import { services, SERVICE_CATEGORIES, BOOK_URL } from '../data/servicesData'
+import {
+  services,
+  SERVICE_CATEGORIES,
+  BOOK_URL,
+  FEATURED_SERVICE_ID,
+  FEATURED_CATEGORY,
+} from '../data/servicesData'
 
 export default function ServicesPage() {
   const [activeCategory, setActiveCategory] = useState('All')
 
-  const filtered =
-    activeCategory === 'All'
-      ? services
-      : services.filter((s) => s.category === activeCategory)
+  const featured = services.find((s) => s.id === FEATURED_SERVICE_ID)
+
+  let filtered
+  if (activeCategory === FEATURED_CATEGORY) {
+    filtered = featured ? [featured] : []
+  } else if (activeCategory === 'All') {
+    // Featured facial leads the list
+    filtered = featured
+      ? [featured, ...services.filter((s) => s.id !== featured.id)]
+      : services
+  } else {
+    filtered = services.filter((s) => s.category === activeCategory)
+  }
 
   return (
     <div className="svc-page">
@@ -95,7 +110,14 @@ export default function ServicesPage() {
 
 function ServiceCard({ svc }) {
   return (
-    <article className={`svc-card${svc.addOn ? ' svc-card--addon' : ''}`}>
+    <article
+      className={`svc-card${svc.addOn ? ' svc-card--addon' : ''}${
+        svc.id === FEATURED_SERVICE_ID ? ' svc-card--featured' : ''
+      }`}
+    >
+      {svc.id === FEATURED_SERVICE_ID && (
+        <span className="svc-featured-badge">✦ Facial of the Month</span>
+      )}
 
       {/* Card top: name + duration */}
       <div className="svc-card-top">

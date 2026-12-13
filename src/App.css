@@ -1317,6 +1317,57 @@
   transform: translateY(-2px);
 }
 
+/* Facial of the Month — literal gold (theme --gold is blue) */
+.svc-card--featured {
+  grid-column: 1 / -1;
+  position: relative;
+  background: linear-gradient(135deg, #fffaf0 0%, #fdf1d3 100%);
+  border: 2px solid #d4af37;
+  box-shadow: 0 6px 22px rgba(184, 134, 11, 0.22);
+}
+
+.svc-card--featured:hover {
+  border-color: #b8860b;
+  box-shadow: 0 10px 30px rgba(184, 134, 11, 0.32);
+}
+
+.svc-card--featured .svc-name {
+  background: linear-gradient(90deg, #8a6508, #d4af37 50%, #8a6508);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #b8860b;
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.svc-card--featured .svc-price {
+  color: #8a6508;
+}
+
+.svc-card--featured .svc-book-btn {
+  background-color: #b8860b;
+  border-color: #b8860b;
+  color: #fff;
+}
+
+.svc-card--featured .svc-book-btn:hover {
+  background-color: transparent;
+  color: #b8860b;
+}
+
+.svc-featured-badge {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, #b8860b, #e6c35c, #b8860b);
+  padding: 0.3rem 0.85rem;
+  border-radius: 50px;
+}
+
 .svc-card-top {
   display: flex;
   justify-content: space-between;
