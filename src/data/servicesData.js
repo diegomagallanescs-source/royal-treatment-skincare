@@ -199,6 +199,7 @@ export const services = [
     category: 'Add-Ons',
     duration: '30 min',
     price: '$50',
+    addOn: true,
     description:
       'Add a targeted LED light session to any facial for amplified, longer-lasting results. Choose the wavelength best suited to your skin concern for a supercharged treatment.',
   },
@@ -379,7 +380,6 @@ export const services = [
     category: 'Add-Ons',
     duration: '30 min',
     price: 'Starting at $45',
-    addOn: true,
     description:
       'A targeted corticosteroid injection for stubborn cystic acne or keloid scars. Rapidly reduces inflammation and minimizes the appearance of hard-to-treat breakouts and raised scarring.',
   },

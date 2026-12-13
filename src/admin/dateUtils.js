@@ -77,7 +77,7 @@ export function formatRange(days) {
   const last = days[days.length - 1]
   const month = (d) => d.toLocaleDateString('en-US', { month: 'short' })
   if (days.length === 1) {
-    return first.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    return first.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
   }
   if (first.getMonth() === last.getMonth()) {
     return `${month(first)} ${first.getDate()} – ${last.getDate()}, ${last.getFullYear()}`

@@ -51,11 +51,11 @@ export const getSession = () => request('/auth/me')
 
 // ── Services (from the front-end list until the services endpoint exists) ──
 export const treatmentOptions = services
-  .filter((s) => !s.addOn && s.category !== 'Add-Ons')
+  .filter((s) => !s.addOn)
   .map((s) => ({ id: s.id, name: s.name, minutes: parseDuration(s.duration), price: s.price }))
 
 export const addOnOptions = services
-  .filter((s) => s.addOn || s.category === 'Add-Ons')
+  .filter((s) => s.addOn)
   .map((s) => ({ id: s.id, name: s.name, minutes: parseDuration(s.duration), price: s.price }))
 
 export function totalMinutes(serviceId, addOnIds = []) {
