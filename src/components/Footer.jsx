@@ -68,6 +68,10 @@ export default function Footer({ navigate }) {
 
         <div className="footer-bottom">
           <p className="footer-copy">© {new Date().getFullYear()} Royal Treatment Skincare. All rights reserved.</p>
+          <nav className="footer-legal" aria-label="Legal">
+            <a href="#/privacy-policy">Privacy Policy</a>
+            <a href="#/terms">Terms &amp; Conditions</a>
+          </nav>
           <p className="footer-established">Est. 2013</p>
         </div>
       </div>

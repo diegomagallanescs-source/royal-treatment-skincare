@@ -21,6 +21,8 @@ import Products from './components/Products'
 import CancelAppointment from './components/CancelAppointment'
 import ServicesPage from './components/ServicesPage'
 import ServiceDetailPage from './components/ServiceDetailPage'
+import PrivacyPolicy from './components/legal/PrivacyPolicy'
+import TermsPage from './components/legal/TermsPage'
 import SkincarePage from './components/SkincarePage'
 
 
@@ -42,11 +44,21 @@ function ScrollTopButton() {
   )
 }
 
+// Clean public URLs (/privacy-policy, /terms) — e.g. the links given to Twilio.
+// Vercel serves the app for them; here they're switched to the hash routes the site uses.
+const PATH_ROUTES = { '/privacy-policy': '#/privacy-policy', '/terms': '#/terms' }
+const initialPath = window.location.pathname.replace(/\/$/, '')
+if (PATH_ROUTES[initialPath] && !window.location.hash) {
+  window.history.replaceState(null, '', `/${PATH_ROUTES[initialPath]}`)
+}
+
 function getPageFromHash() {
   const hash = window.location.hash
   if (hash === '#/rt-admin' || window.location.pathname.replace(/\/$/, '') === '/rt-admin') return 'admin'
   if (hash.startsWith('#/booking/')) return 'manage'
   if (hash === '#/book' || hash.startsWith('#/book?')) return 'book'
+  if (hash === '#/privacy-policy') return 'privacy'
+  if (hash === '#/terms') return 'terms'
   if (hash === '#/products') return 'products'
   if (hash === '#/cancel') return 'cancel'
   if (hash === '#/services') return 'services'
@@ -101,6 +113,10 @@ export default function App() {
         <Suspense fallback={<div className="page-loading" />}>
           <ManageBooking key={routeKey} />
         </Suspense>
+      ) : page === 'privacy' ? (
+        <PrivacyPolicy />
+      ) : page === 'terms' ? (
+        <TermsPage />
       ) : page === 'products' ? (
         <Products navigate={navigate} />
       ) : page === 'cancel' ? (

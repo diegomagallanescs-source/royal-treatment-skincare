@@ -5,9 +5,8 @@
       "source": "/api/v1/:path*",
       "destination": "https://royal-treatment-skincare-production.up.railway.app/api/v1/:path*"
     },
-    {
-      "source": "/rt-admin",
-      "destination": "/index.html"
-    }
+    { "source": "/rt-admin", "destination": "/index.html" },
+    { "source": "/privacy-policy", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" }
   ]
 }

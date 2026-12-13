@@ -398,6 +398,7 @@
   cursor: pointer;
 }
 .bk-consent small { display: block; font-size: 0.76rem; margin-top: 0.15rem; }
+.bk-consent a { color: var(--gold); font-weight: 600; text-decoration: underline; }
 .bk-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .bk-fineprint { font-size: 0.8rem; color: var(--gray-light); text-align: center; }
 

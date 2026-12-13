@@ -280,8 +280,21 @@ export default function BookingPage() {
                 <label className="bk-consent">
                   <input type="checkbox" checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} />
                   <span>
-                    I agree to receive text messages about my appointment, like confirmations and reminders.
-                    <small className="bk-muted"> Message and data rates may apply. Reply STOP to opt out.</small>
+                    I agree to receive appointment text messages from Royal Treatment Skincare, such as booking
+                    confirmations and reminders, at the phone number above.
+                    <small className="bk-muted">
+                      {' '}
+                      Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for
+                      help. Consent is not a condition of booking. See our{' '}
+                      <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                        Privacy Policy
+                      </a>{' '}
+                      and{' '}
+                      <a href="/terms" target="_blank" rel="noopener noreferrer">
+                        Terms &amp; Conditions
+                      </a>
+                      .
+                    </small>
                   </span>
                 </label>
 
