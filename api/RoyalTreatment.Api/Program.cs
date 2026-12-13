@@ -194,6 +194,11 @@ static async Task MigrateAsync(WebApplication app)
         {
             using var scope = app.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<RoyalTreatmentDbContext>();
+            if (attempt == 1)
+            {
+                var conn = db.Database.GetDbConnection(); // host + database name only, never the password
+                logger.LogInformation("Connecting to database '{Database}' on {Host}", conn.Database, conn.DataSource);
+            }
             await db.Database.MigrateAsync();
             logger.LogInformation("Database is up to date");
             return;

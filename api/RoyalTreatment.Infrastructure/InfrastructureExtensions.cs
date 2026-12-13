@@ -32,14 +32,22 @@ public static class InfrastructureExtensions
         var explicitConnection = config.GetConnectionString("DefaultConnection");
         if (!string.IsNullOrWhiteSpace(explicitConnection)) return explicitConnection;
 
-        var url = config["DATABASE_URL"];
+        var url = config["DATABASE_URL"]?.Trim();
         if (string.IsNullOrWhiteSpace(url))
         {
-            // Design-time (migrations) only: no connection is opened
-            return "Host=localhost;Database=royaltreatment;Username=postgres;Password=postgres";
+            // Fail loudly instead of silently trying localhost. (Migrations use
+            // DesignTimeDbContextFactory, which doesn't come through here.)
+            throw new InvalidOperationException(
+                "No database configured. Set the DATABASE_URL environment variable on this service " +
+                "(on Railway: ${{Postgres.DATABASE_URL}}), or ConnectionStrings__DefaultConnection.");
         }
 
-        var uri = new Uri(url);
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != "postgres" && uri.Scheme != "postgresql"))
+        {
+            throw new InvalidOperationException(
+                "DATABASE_URL must look like postgresql://user:password@host:5432/database.");
+        }
+
         var userInfo = uri.UserInfo.Split(':', 2);
         var builder = new NpgsqlConnectionStringBuilder
         {
