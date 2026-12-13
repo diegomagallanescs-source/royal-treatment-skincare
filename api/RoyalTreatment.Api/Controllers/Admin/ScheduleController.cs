@@ -25,4 +25,9 @@ public sealed class ScheduleController(IScheduleService schedule) : ControllerBa
     [HttpDelete("overrides/{date}")]
     public async Task<ActionResult<ScheduleDto>> RemoveOverride(string date, CancellationToken ct) =>
         Ok(await schedule.RemoveOverrideAsync(date, ct));
+
+    /// <summary>Remove a range: DELETE /api/v1/admin/schedule/overrides?from=2027-12-24&amp;to=2028-01-02</summary>
+    [HttpDelete("overrides")]
+    public async Task<ActionResult<ScheduleDto>> RemoveOverrides([FromQuery] string from, [FromQuery] string? to, CancellationToken ct) =>
+        Ok(await schedule.RemoveOverridesAsync(from, to, ct));
 }

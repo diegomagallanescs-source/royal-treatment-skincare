@@ -3,6 +3,7 @@
 
 import { ApiError, request } from '../api/client'
 import { minutesToTime } from '../utils/dateUtils'
+import { groupOverrides } from './hours'
 
 export { ApiError }
 
@@ -113,22 +114,25 @@ export async function saveAvailability(next) {
   const before = new Set(previous.overrides.map((o) => o.date))
   const after = new Set(next.overrides.map((o) => o.date))
 
-  for (const o of previous.overrides) {
-    if (!after.has(o.date)) await request(`/admin/schedule/overrides/${o.date}`, { method: 'DELETE' })
+  // One request per range (e.g. a whole week off), not one per day
+  const removed = groupOverrides(previous.overrides.filter((o) => !after.has(o.date)).map((o) => ({ ...o, closed: true, note: '' })))
+  for (const r of removed) {
+    await request(`/admin/schedule/overrides?from=${r.from}&to=${r.to}`, { method: 'DELETE' })
   }
-  for (const o of next.overrides) {
-    if (!before.has(o.date)) {
-      await request('/admin/schedule/overrides', {
-        method: 'POST',
-        body: {
-          date: o.date,
-          isClosed: o.closed,
-          openTime: o.closed ? null : o.start,
-          closeTime: o.closed ? null : o.end,
-          note: o.note || null,
-        },
-      })
-    }
+
+  const added = groupOverrides(next.overrides.filter((o) => !before.has(o.date)))
+  for (const r of added) {
+    await request('/admin/schedule/overrides', {
+      method: 'POST',
+      body: {
+        date: r.from,
+        endDate: r.to,
+        isClosed: r.closed,
+        openTime: r.closed ? null : r.start,
+        closeTime: r.closed ? null : r.end,
+        note: r.note || null,
+      },
+    })
   }
 
   return getAvailability()

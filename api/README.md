@@ -46,8 +46,9 @@ All under `/api/v1`. Errors always look like `{ "code": "...", "message": "...",
 | POST | `/admin/appointments` | `allowOutsideHours` lets the admin book after hours |
 | GET | `/admin/schedule` | Weekly hours + special dates |
 | PUT | `/admin/schedule/weekly` | All 7 days |
-| POST | `/admin/schedule/overrides` | Add a special date |
-| DELETE | `/admin/schedule/overrides/{yyyy-MM-dd}` | Remove one |
+| POST | `/admin/schedule/overrides` | Add a special date, or a range with `endDate` (e.g. a week off) |
+| DELETE | `/admin/schedule/overrides/{yyyy-MM-dd}` | Remove one day |
+| DELETE | `/admin/schedule/overrides?from=&to=` | Remove a range |
 
 Error codes: `VALIDATION_FAILED`, `SLOT_UNAVAILABLE`, `OUTSIDE_HOURS`, `TOO_SOON`, `TOO_FAR_AHEAD`,
 `IN_THE_PAST`, `SERVICE_UNAVAILABLE`, `NOT_FOUND`, `CANCEL_TOO_LATE`, `ALREADY_CANCELLED`,

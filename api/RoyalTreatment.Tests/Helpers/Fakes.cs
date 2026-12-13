@@ -96,13 +96,13 @@ public sealed class FakeScheduleRepository : IScheduleRepository
         Weekly.AddRange(days);
         return Task.CompletedTask;
     }
-    public Task<bool> OverrideExistsAsync(DateOnly date, CancellationToken ct = default) => Task.FromResult(Overrides.Any(o => o.Date == date));
-    public Task AddOverrideAsync(ScheduleOverride item, CancellationToken ct = default)
+    public Task AddOverridesAsync(IReadOnlyList<ScheduleOverride> items, CancellationToken ct = default)
     {
-        Overrides.Add(item);
+        Overrides.AddRange(items);
         return Task.CompletedTask;
     }
-    public Task<bool> RemoveOverrideAsync(DateOnly date, CancellationToken ct = default) => Task.FromResult(Overrides.RemoveAll(o => o.Date == date) > 0);
+    public Task<int> RemoveOverridesAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
+        Task.FromResult(Overrides.RemoveAll(o => o.Date >= from && o.Date <= to));
 }
 
 /// <summary>Wires the real services together over in-memory fakes.</summary>

@@ -1,5 +1,23 @@
 import { useState } from 'react'
 import { DAY_NAMES, formatClock, fromDateKey, timeToMinutes, toDateKey } from '../utils/dateUtils'
+import { datesBetween, groupOverrides } from './hours'
+
+const MAX_RANGE_DAYS = 366
+
+const shortLabel = (key) => fromDateKey(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
+/** "Wed, Dec 24, 2027" or "Wed, Dec 24 – Fri, Jan 2, 2028" */
+function rangeLabel(from, to) {
+  const opts = { weekday: 'short', month: 'short', day: 'numeric' }
+  const a = fromDateKey(from)
+  const b = fromDateKey(to)
+  if (from === to) return a.toLocaleDateString('en-US', { ...opts, year: 'numeric' })
+  const sameYear = a.getFullYear() === b.getFullYear()
+  return `${a.toLocaleDateString('en-US', sameYear ? opts : { ...opts, year: 'numeric' })} – ${b.toLocaleDateString('en-US', {
+    ...opts,
+    year: 'numeric',
+  })}`
+}
 
 // Show Monday first — easier to scan for a business week
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
@@ -15,7 +33,7 @@ export default function AvailabilityEditor({ availability, onSave }) {
   const [saving, setSaving] = useState(false)
   const [savedAt, setSavedAt] = useState(null)
   const [saveError, setSaveError] = useState('')
-  const [newOverride, setNewOverride] = useState({ date: '', closed: true, start: '10:00', end: '18:00', note: '' })
+  const [newOverride, setNewOverride] = useState({ date: '', endDate: '', closed: true, start: '10:00', end: '18:00', note: '' })
   const [overrideError, setOverrideError] = useState('')
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(availability)
@@ -29,24 +47,42 @@ export default function AvailabilityEditor({ availability, onSave }) {
   const hasErrors = Object.values(weeklyErrors).some(Boolean)
 
   const addOverride = () => {
-    if (!newOverride.date) return setOverrideError('Choose a date.')
-    if (draft.overrides.some((o) => o.date === newOverride.date))
-      return setOverrideError('That date already has special hours. Remove it first.')
-    if (!newOverride.closed) {
-      const err = rangeError(newOverride.start, newOverride.end)
+    const { date: start, closed, start: open, end: close } = newOverride
+    const end = newOverride.endDate || start
+    if (!start) return setOverrideError('Choose a start date.')
+    if (end < start) return setOverrideError('The end date must be on or after the start date.')
+    const dates = datesBetween(start, end)
+    if (dates.length > MAX_RANGE_DAYS) return setOverrideError(`Choose at most ${MAX_RANGE_DAYS} days at a time.`)
+
+    const taken = dates.filter((d) => draft.overrides.some((o) => o.date === d))
+    if (taken.length)
+      return setOverrideError(
+        `${taken.slice(0, 3).map(shortLabel).join(', ')}${taken.length > 3 ? ' and others' : ''} already ${
+          taken.length === 1 ? 'has' : 'have'
+        } special hours. Remove ${taken.length === 1 ? 'it' : 'them'} first.`,
+      )
+    if (!closed) {
+      const err = rangeError(open, close)
       if (err) return setOverrideError(err)
     }
+
     setOverrideError('')
+    const note = newOverride.note.trim().slice(0, 100)
     setDraft((d) => ({
       ...d,
-      overrides: [...d.overrides, { ...newOverride, note: newOverride.note.trim().slice(0, 100) }].sort((a, b) =>
+      overrides: [...d.overrides, ...dates.map((date) => ({ date, closed, start: open, end: close, note }))].sort((a, b) =>
         a.date.localeCompare(b.date),
       ),
     }))
-    setNewOverride((o) => ({ ...o, date: '', note: '' }))
+    setNewOverride((o) => ({ ...o, date: '', endDate: '', note: '' }))
   }
 
-  const removeOverride = (date) => setDraft((d) => ({ ...d, overrides: d.overrides.filter((o) => o.date !== date) }))
+  // Removes a whole range (one row in the list)
+  const removeRange = (from, to) =>
+    setDraft((d) => ({ ...d, overrides: d.overrides.filter((o) => o.date < from || o.date > to) }))
+
+  const ranges = groupOverrides(draft.overrides)
+  const rangeDays = newOverride.date ? datesBetween(newOverride.date, newOverride.endDate || newOverride.date).length : 0
 
   const handleSave = async () => {
     if (hasErrors) return
@@ -124,18 +160,38 @@ export default function AvailabilityEditor({ availability, onSave }) {
         <div className="adm-card-head">
           <div>
             <h2>Special dates</h2>
-            <p className="adm-muted">Days off, holidays, or one-off hours that replace the weekly schedule.</p>
+            <p className="adm-muted">
+              Time off, holidays, or one-off hours that replace the weekly schedule. Pick one day, or a start and end
+              date for a stretch of time off.
+            </p>
           </div>
         </div>
 
         <div className="adm-override-form">
           <label className="adm-field">
-            <span>Date</span>
+            <span>Start date</span>
             <input
               type="date"
               min={today}
               value={newOverride.date}
-              onChange={(e) => setNewOverride((o) => ({ ...o, date: e.target.value }))}
+              onChange={(e) =>
+                setNewOverride((o) => ({
+                  ...o,
+                  date: e.target.value,
+                  // keep the end date valid when the start moves past it
+                  endDate: o.endDate && o.endDate < e.target.value ? '' : o.endDate,
+                }))
+              }
+            />
+          </label>
+          <label className="adm-field">
+            <span>End date (optional)</span>
+            <input
+              type="date"
+              min={newOverride.date || today}
+              value={newOverride.endDate}
+              onChange={(e) => setNewOverride((o) => ({ ...o, endDate: e.target.value }))}
+              aria-describedby="range-hint"
             />
           </label>
           <label className="adm-field">
@@ -180,33 +236,37 @@ export default function AvailabilityEditor({ availability, onSave }) {
             />
           </label>
           <button type="button" className="adm-btn adm-btn-ghost adm-override-add" onClick={addOverride}>
-            + Add date
+            {rangeDays > 1 ? `+ Add ${rangeDays} days` : '+ Add date'}
           </button>
         </div>
+        <p id="range-hint" className="adm-muted adm-range-hint">
+          {rangeDays > 1
+            ? `${rangeLabel(newOverride.date, newOverride.endDate)} · ${rangeDays} days`
+            : 'Leave the end date empty for a single day.'}
+        </p>
         {overrideError && <p className="adm-error">{overrideError}</p>}
 
-        {draft.overrides.length === 0 ? (
+        {ranges.length === 0 ? (
           <p className="adm-muted adm-empty-note">No special dates yet.</p>
         ) : (
           <ul className="adm-override-list">
-            {draft.overrides.map((o) => (
-              <li key={o.date}>
+            {ranges.map((r) => (
+              <li key={r.from}>
                 <div>
-                  <strong>
-                    {fromDateKey(o.date).toLocaleDateString('en-US', {
-                      weekday: 'short',
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </strong>
+                  <strong>{rangeLabel(r.from, r.to)}</strong>
                   <span className="adm-muted">
-                    {' '}
-                    · {o.closed ? 'Closed' : `${formatClock(timeToMinutes(o.start))} – ${formatClock(timeToMinutes(o.end))}`}
-                    {o.note && ` · ${o.note}`}
+                    {r.days > 1 && ` · ${r.days} days`}
+                    {' · '}
+                    {r.closed ? 'Closed' : `${formatClock(timeToMinutes(r.start))} – ${formatClock(timeToMinutes(r.end))}`}
+                    {r.note && ` · ${r.note}`}
                   </span>
                 </div>
-                <button type="button" className="adm-btn adm-btn-danger-outline adm-btn-sm" onClick={() => removeOverride(o.date)}>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-danger-outline adm-btn-sm"
+                  onClick={() => removeRange(r.from, r.to)}
+                  aria-label={`Remove ${rangeLabel(r.from, r.to)}`}
+                >
                   Remove
                 </button>
               </li>

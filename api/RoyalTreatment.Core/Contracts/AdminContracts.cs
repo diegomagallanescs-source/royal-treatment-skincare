@@ -50,7 +50,12 @@ public sealed class SaveWeeklyHoursRequest
 
 public sealed class AddOverrideRequest
 {
+    /// <summary>First day, "yyyy-MM-dd".</summary>
     public string? Date { get; set; }
+
+    /// <summary>Optional last day (inclusive) to add a range, e.g. a week off. Omit for one day.</summary>
+    public string? EndDate { get; set; }
+
     public bool IsClosed { get; set; }
     public string? OpenTime { get; set; }
     public string? CloseTime { get; set; }

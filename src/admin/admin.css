@@ -566,6 +566,7 @@
 }
 .adm-override-form .adm-field { flex: 1 1 160px; }
 .adm-override-add { min-height: 44px; }
+.adm-range-hint { font-size: 0.8rem; margin: -0.25rem 0 0.5rem; }
 .adm-override-list { list-style: none; display: flex; flex-direction: column; margin-top: 0.5rem; }
 .adm-override-list li {
   display: flex;

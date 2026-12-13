@@ -33,7 +33,8 @@ public interface IScheduleRepository
     Task<List<WeeklyHours>> GetWeeklyAsync(CancellationToken ct = default);
     Task<List<ScheduleOverride>> GetOverridesAsync(DateOnly from, DateOnly to, CancellationToken ct = default);
     Task SaveWeeklyAsync(IReadOnlyList<WeeklyHours> days, CancellationToken ct = default);
-    Task<bool> OverrideExistsAsync(DateOnly date, CancellationToken ct = default);
-    Task AddOverrideAsync(ScheduleOverride item, CancellationToken ct = default);
-    Task<bool> RemoveOverrideAsync(DateOnly date, CancellationToken ct = default);
+    Task AddOverridesAsync(IReadOnlyList<ScheduleOverride> items, CancellationToken ct = default);
+
+    /// <summary>Deletes special dates in [from, to]; returns how many were removed.</summary>
+    Task<int> RemoveOverridesAsync(DateOnly from, DateOnly to, CancellationToken ct = default);
 }

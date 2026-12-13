@@ -119,15 +119,13 @@ public sealed class ScheduleRepository(RoyalTreatmentDbContext db) : IScheduleRe
         await db.SaveChangesAsync(ct);
     }
 
-    public Task<bool> OverrideExistsAsync(DateOnly date, CancellationToken ct = default) =>
-        db.ScheduleOverrides.AnyAsync(o => o.Date == date, ct);
-
-    public async Task AddOverrideAsync(ScheduleOverride item, CancellationToken ct = default)
+    /// <summary>All days are saved together in one SaveChanges (one transaction).</summary>
+    public async Task AddOverridesAsync(IReadOnlyList<ScheduleOverride> items, CancellationToken ct = default)
     {
-        db.ScheduleOverrides.Add(item);
+        db.ScheduleOverrides.AddRange(items);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<bool> RemoveOverrideAsync(DateOnly date, CancellationToken ct = default) =>
-        await db.ScheduleOverrides.Where(o => o.Date == date).ExecuteDeleteAsync(ct) > 0;
+    public Task<int> RemoveOverridesAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
+        db.ScheduleOverrides.Where(o => o.Date >= from && o.Date <= to).ExecuteDeleteAsync(ct);
 }

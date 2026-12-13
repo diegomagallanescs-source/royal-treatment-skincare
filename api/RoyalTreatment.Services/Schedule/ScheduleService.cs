@@ -10,6 +10,9 @@ public sealed class ScheduleService(IScheduleRepository repo, IClock clock, Stud
 {
     private const int MaxNoteLength = 100;
 
+    /// <summary>Longest special-hours range added in one go.</summary>
+    public const int MaxRangeDays = 366;
+
     public async Task<ScheduleDto> GetScheduleAsync(CancellationToken ct = default)
     {
         var weekly = await repo.GetWeeklyAsync(ct);
@@ -72,6 +75,16 @@ public sealed class ScheduleService(IScheduleRepository repo, IClock clock, Stud
         if (!StudioTime.TryParseDate(request.Date, out var date)) errors["date"] = "Choose a date.";
         else if (date < studio.Today(clock.UtcNow)) errors["date"] = "Choose today or a future date.";
 
+        // Optional end date turns this into a range (e.g. a week off). Same date = one day.
+        var endDate = date;
+        if (!string.IsNullOrWhiteSpace(request.EndDate))
+        {
+            if (!StudioTime.TryParseDate(request.EndDate, out endDate)) errors["endDate"] = "Choose an end date.";
+            else if (errors.Count == 0 && endDate < date) errors["endDate"] = "The end date must be on or after the start date.";
+            else if (errors.Count == 0 && endDate.DayNumber - date.DayNumber + 1 > MaxRangeDays)
+                errors["endDate"] = $"Choose at most {MaxRangeDays} days at a time.";
+        }
+
         TimeOnly? open = null, close = null;
         if (!request.IsClosed)
         {
@@ -87,25 +100,48 @@ public sealed class ScheduleService(IScheduleRepository repo, IClock clock, Stud
         if (note?.Length > MaxNoteLength) errors["note"] = $"Keep the note under {MaxNoteLength} characters.";
         if (errors.Count > 0) throw BookingException.Validation(errors);
 
-        if (await repo.OverrideExistsAsync(date, ct))
-            throw BookingException.Validation("date", "That date already has special hours. Remove it first.");
-
-        await repo.AddOverrideAsync(new ScheduleOverride
+        // Nothing is saved if any day in the range already has special hours
+        var clashes = await repo.GetOverridesAsync(date, endDate, ct);
+        if (clashes.Count > 0)
         {
-            Date = date,
-            IsClosed = request.IsClosed,
-            OpenTime = open,
-            CloseTime = close,
-            Note = string.IsNullOrEmpty(note) ? null : note,
-            CreatedAt = clock.UtcNow,
-        }, ct);
+            var list = string.Join(", ", clashes.Take(3).Select(c => c.Date.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture)));
+            throw BookingException.Validation("date",
+                $"{list}{(clashes.Count > 3 ? " and others" : "")} already {(clashes.Count == 1 ? "has" : "have")} special hours. Remove {(clashes.Count == 1 ? "it" : "them")} first.");
+        }
+
+        var now = clock.UtcNow;
+        var cleanNote = string.IsNullOrEmpty(note) ? null : note;
+        var days = new List<ScheduleOverride>();
+        for (var d = date; d <= endDate; d = d.AddDays(1))
+        {
+            days.Add(new ScheduleOverride
+            {
+                Date = d,
+                IsClosed = request.IsClosed,
+                OpenTime = open,
+                CloseTime = close,
+                Note = cleanNote,
+                CreatedAt = now,
+            });
+        }
+
+        await repo.AddOverridesAsync(days, ct);
         return await GetScheduleAsync(ct);
     }
 
-    public async Task<ScheduleDto> RemoveOverrideAsync(string date, CancellationToken ct = default)
+    public async Task<ScheduleDto> RemoveOverrideAsync(string date, CancellationToken ct = default) =>
+        await RemoveOverridesAsync(date, date, ct);
+
+    public async Task<ScheduleDto> RemoveOverridesAsync(string from, string? to, CancellationToken ct = default)
     {
-        if (!StudioTime.TryParseDate(date, out var d)) throw BookingException.Validation("date", "Invalid date.");
-        if (!await repo.RemoveOverrideAsync(d, ct)) throw BookingException.NotFound("That special date wasn't found.");
+        if (!StudioTime.TryParseDate(from, out var start)) throw BookingException.Validation("from", "Invalid date.");
+        var end = start;
+        if (!string.IsNullOrWhiteSpace(to) && !StudioTime.TryParseDate(to, out end))
+            throw BookingException.Validation("to", "Invalid date.");
+        if (end < start) throw BookingException.Validation("to", "The end date must be on or after the start date.");
+
+        if (await repo.RemoveOverridesAsync(start, end, ct) == 0)
+            throw BookingException.NotFound("No special dates were found in that range.");
         return await GetScheduleAsync(ct);
     }
 

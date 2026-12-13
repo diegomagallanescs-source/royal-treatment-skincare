@@ -20,6 +20,9 @@ public interface IScheduleService
     Task<ScheduleDto> AddOverrideAsync(AddOverrideRequest request, CancellationToken ct = default);
     Task<ScheduleDto> RemoveOverrideAsync(string date, CancellationToken ct = default);
 
+    /// <summary>Removes every special date in [from, to] (to defaults to from).</summary>
+    Task<ScheduleDto> RemoveOverridesAsync(string from, string? to, CancellationToken ct = default);
+
     /// <summary>Opening hours for each date in [from, to], overrides applied.</summary>
     Task<IReadOnlyDictionary<DateOnly, DayHours>> GetHoursAsync(DateOnly from, DateOnly to, CancellationToken ct = default);
 }
