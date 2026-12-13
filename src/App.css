@@ -36,22 +36,6 @@
   border-color: var(--white);
 }
 
-.banner-close {
-  position: absolute;
-  right: 0.4rem;
-  background: none;
-  border: none;
-  color: var(--gray-light);
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 0.25rem;
-  transition: var(--transition);
-}
-
-.banner-close:hover {
-  color: var(--white);
-}
-
 /* ═══════════════════════════════════════════════
    NAVBAR
 ═══════════════════════════════════════════════ */
@@ -1850,11 +1834,6 @@
     flex-wrap: wrap;
     font-size: 0.75rem;
     text-align: center;
-  }
-
-  .banner-close {
-    top: 50%;
-    transform: translateY(-50%);
   }
 
   .hero-buttons {

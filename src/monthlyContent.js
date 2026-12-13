@@ -18,7 +18,7 @@ export const monthlyContent = {
   // Appears as a slim gold bar at the very top of the site.
   // Change `message` and optionally the `ctaText` each month.
   banner: {
-    message: "🎉 Happy New Year, and welcome to our new website! Book your appointment with the Book Appointment button. You can now cancel your own appointment under Cancel Appointment, and check out our new Products and Skincare pages — feel free to browse around!",
+    message: "🎉 Happy New Year, and welcome to our new website! You can now cancel your own appointment under Cancel Appointment, and check out our new Products and Skincare pages — feel free to browse around!",
     ctaText: "Book Appointment",
     ctaLink: "#/services",
   },
