@@ -12,5 +12,3 @@ public sealed class LoginRequest
 }
 
 public sealed record AdminSessionResponse(string Username);
-
-public sealed record ErrorResponse(string Message);

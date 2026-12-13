@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using RoyalTreatment.Api.Auth;
 using RoyalTreatment.Api.Contracts;
+using RoyalTreatment.Core.Contracts;
+using RoyalTreatment.Core.Errors;
 
 namespace RoyalTreatment.Api.Controllers;
 
@@ -27,7 +29,8 @@ public sealed class AuthController(IOptions<AdminOptions> admin, ILogger<AuthCon
         if (string.IsNullOrEmpty(options.Username) || string.IsNullOrEmpty(options.PasswordHash))
         {
             logger.LogError("Admin account is not configured (Admin:Username / Admin:PasswordHash).");
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ErrorResponse("Login is not available right now."));
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                new ErrorResponse(ErrorCodes.ServerError, "Login is not available right now."));
         }
 
         // Always run the password check, even for a wrong username, so response
@@ -38,7 +41,7 @@ public sealed class AuthController(IOptions<AdminOptions> admin, ILogger<AuthCon
         if (!usernameOk || !passwordOk)
         {
             logger.LogWarning("Failed admin login from {Ip}", HttpContext.Connection.RemoteIpAddress);
-            return Unauthorized(new ErrorResponse(InvalidCredentials));
+            return Unauthorized(new ErrorResponse(ErrorCodes.Unauthorized, InvalidCredentials));
         }
 
         var identity = new ClaimsIdentity(
