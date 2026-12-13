@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DAY_NAMES, formatClock, fromDateKey, timeToMinutes, toDateKey } from './dateUtils'
+import { DAY_NAMES, formatClock, fromDateKey, timeToMinutes, toDateKey } from '../utils/dateUtils'
 
 // Show Monday first — easier to scan for a business week
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
@@ -14,6 +14,7 @@ export default function AvailabilityEditor({ availability, onSave }) {
   const [draft, setDraft] = useState(() => structuredClone(availability))
   const [saving, setSaving] = useState(false)
   const [savedAt, setSavedAt] = useState(null)
+  const [saveError, setSaveError] = useState('')
   const [newOverride, setNewOverride] = useState({ date: '', closed: true, start: '10:00', end: '18:00', note: '' })
   const [overrideError, setOverrideError] = useState('')
 
@@ -50,9 +51,18 @@ export default function AvailabilityEditor({ availability, onSave }) {
   const handleSave = async () => {
     if (hasErrors) return
     setSaving(true)
+    setSaveError('')
     try {
       await onSave(draft)
       setSavedAt(new Date())
+    } catch (err) {
+      setSaveError(
+        err.isUnexpected
+          ? 'Couldn’t save: the server didn’t respond. Check your connection and try again.'
+          : err.fields
+            ? Object.values(err.fields).join(' ')
+            : err.message,
+      )
     } finally {
       setSaving(false)
     }
@@ -206,7 +216,9 @@ export default function AvailabilityEditor({ availability, onSave }) {
       </div>
 
       <div className={`adm-savebar${dirty ? ' visible' : ''}`}>
-        <span>{dirty ? 'You have unsaved changes.' : savedAt ? 'All changes saved.' : ''}</span>
+        <span role={saveError ? 'alert' : undefined} className={saveError ? 'adm-savebar-error' : ''}>
+          {saveError || (dirty ? 'You have unsaved changes.' : savedAt ? 'All changes saved.' : '')}
+        </span>
         <div>
           <button
             type="button"

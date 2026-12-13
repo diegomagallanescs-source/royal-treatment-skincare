@@ -1,5 +1,5 @@
+import { bookLinkProps } from '../config'
 const LOGO_URL = 'https://static.wixstatic.com/media/2908e0_ae0890bf293b4175918c7749d8e29c0d~mv2.png'
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 const CANCEL_URL = 'https://www.royaltreatmentskincare.net/cancel-appointment'
 const GIFT_URL = 'https://www.royaltreatmentskincare.net/gift-card'
 
@@ -32,7 +32,7 @@ export default function Footer({ navigate }) {
               <li><button onClick={() => goHome('spotlight')}>Skincare Tips</button></li>
               <li><button onClick={() => goHome('reviews')}>Reviews</button></li>
               <li><button onClick={() => navigate('products')}>Products</button></li>
-              <li><a href={BOOK_URL} target="_blank" rel="noopener noreferrer">Book Online</a></li>
+              <li><a {...bookLinkProps()}>Book Online</a></li>
               <li><button onClick={() => navigate('cancel')}>Cancel Appointment</button></li>
               <li><a href={GIFT_URL} target="_blank" rel="noopener noreferrer">Gift Cards</a></li>
             </ul>
@@ -59,7 +59,7 @@ export default function Footer({ navigate }) {
               <span className="footer-contact-value">Tuesday & Sunday</span>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
-              <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: '0.75rem', padding: '0.7rem 1.5rem' }}>
+              <a {...bookLinkProps()} className="btn-primary" style={{ fontSize: '0.75rem', padding: '0.7rem 1.5rem' }}>
                 Book Your Appointment
               </a>
             </div>

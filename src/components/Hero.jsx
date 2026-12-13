@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 
 // Three hero images — crossfade every 5 seconds.
 // Uses CSS opacity transition (not keyframe animation) so it works even

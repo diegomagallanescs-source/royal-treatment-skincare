@@ -1,25 +1,21 @@
 import { useState } from 'react'
-import {
-  services,
-  SERVICE_CATEGORIES,
-  BOOK_URL,
-  FEATURED_SERVICE_ID,
-} from '../data/servicesData'
+import useCatalog from '../hooks/useCatalog'
+import BookLink from './BookLink'
+import { STUDIO_PHONE, STUDIO_PHONE_TEL } from '../config'
 
 export default function ServicesPage() {
   const [activeCategory, setActiveCategory] = useState('All')
+  const { catalog } = useCatalog()
+  const { services, categories } = catalog
 
-  const featured = services.find((s) => s.id === FEATURED_SERVICE_ID)
-
-  let filtered
-  if (activeCategory === 'All') {
-    // Featured facial leads the list
-    filtered = featured
-      ? [featured, ...services.filter((s) => s.id !== featured.id)]
-      : services
-  } else {
-    filtered = services.filter((s) => s.category === activeCategory)
-  }
+  // The featured treatment ("Facial of the Month") leads the All list
+  const featured = services.find((s) => s.isFeatured)
+  const filtered =
+    activeCategory === 'All'
+      ? featured
+        ? [featured, ...services.filter((s) => s.id !== featured.id)]
+        : services
+      : services.filter((s) => s.category === activeCategory)
 
   return (
     <div className="svc-page">
@@ -32,11 +28,8 @@ export default function ServicesPage() {
           <p className="svc-page-subtitle">
             Licensed esthetic treatments by Dawn — 30+ years of experience,
             tailored to your skin.{' '}
-            <a href={BOOK_URL} target="_blank" rel="noopener noreferrer">
-              Book online
-            </a>{' '}
-            or call{' '}
-            <a href="tel:9096355124">(909) 635-5124</a> to schedule.
+            <BookLink>Book online</BookLink> or call{' '}
+            <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE}</a> to schedule.
           </p>
         </div>
       </div>
@@ -44,7 +37,7 @@ export default function ServicesPage() {
       {/* ── Category tabs ── */}
       <div className="svc-tabs-wrap">
         <div className="svc-tabs container">
-          {SERVICE_CATEGORIES.map((cat) => (
+          {['All', ...categories].map((cat) => (
             <button
               key={cat}
               className={`svc-tab${activeCategory === cat ? ' active' : ''}`}
@@ -85,16 +78,9 @@ export default function ServicesPage() {
               </p>
             </div>
             <div className="svc-cta-buttons">
-              <a
-                href={BOOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                Book Appointment
-              </a>
-              <a href="tel:9096355124" className="btn-outline">
-                Call (909) 635-5124
+              <BookLink className="btn-primary">Book Appointment</BookLink>
+              <a href={STUDIO_PHONE_TEL} className="btn-outline">
+                Call {STUDIO_PHONE}
               </a>
             </div>
           </div>
@@ -108,37 +94,31 @@ export default function ServicesPage() {
 function ServiceCard({ svc }) {
   return (
     <article
-      className={`svc-card${svc.addOn ? ' svc-card--addon' : ''}${
-        svc.id === FEATURED_SERVICE_ID ? ' svc-card--featured' : ''
-      }`}
+      className={`svc-card${svc.isAddOn ? ' svc-card--addon' : ''}${svc.isFeatured ? ' svc-card--featured' : ''}`}
     >
-      {svc.id === FEATURED_SERVICE_ID && (
-        <span className="svc-featured-badge">✦ Facial of the Month</span>
-      )}
+      {svc.isFeatured && <span className="svc-featured-badge">✦ Facial of the Month</span>}
 
       {/* Card top: name + duration */}
       <div className="svc-card-top">
         <h3 className="svc-name">{svc.name}</h3>
-        <span className="svc-duration">{svc.duration}</span>
+        <span className="svc-duration">{svc.durationLabel}</span>
       </div>
 
-      {/* Description */}
-      <p className="svc-desc">{svc.description}</p>
+      {/* Description (line breaks and • bullets come from the data) */}
+      {svc.description && <p className="svc-desc">{svc.description}</p>}
 
       {/* Footer: price + book */}
       <div className="svc-card-footer">
-        <span className={`svc-price${svc.priceFree ? ' svc-price--free' : ''}`}>
-          {svc.price}
+        <span className={`svc-price${svc.priceCents === 0 && !svc.priceFrom ? ' svc-price--free' : ''}`}>
+          {svc.priceLabel}
         </span>
-        <a
-          href={BOOK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="svc-book-btn"
-          aria-label={`Book ${svc.name}`}
-        >
-          Book Now
-        </a>
+        {!svc.isAddOn ? (
+          <BookLink serviceId={svc.id} className="svc-book-btn" aria-label={`Book ${svc.name}`}>
+            Book Now
+          </BookLink>
+        ) : (
+          <span className="svc-addon-note">Add to any facial when booking</span>
+        )}
       </div>
 
     </article>

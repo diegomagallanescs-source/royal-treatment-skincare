@@ -8,9 +8,8 @@ import {
   startOfDay,
   startOfWeek,
   toDateKey,
-} from './dateUtils'
+} from '../utils/dateUtils'
 import { hoursForDate } from './hours'
-import { treatmentOptions } from './api'
 
 const VIEWS = [
   { id: 'day', label: 'Day', days: 1 },
@@ -38,7 +37,7 @@ function layoutDay(appts) {
   return placed.map((p) => ({ ...p, lanes }))
 }
 
-export default function CalendarView({ appointments, availability, onSlotClick, onAppointmentClick, onNew }) {
+export default function CalendarView({ appointments, availability, loading, onRangeChange, onSlotClick, onAppointmentClick, onNew }) {
   const [view, setView] = useState(() => (isNarrow() ? 'day' : 'week'))
   const [anchor, setAnchor] = useState(() => startOfDay(new Date()))
   const [now, setNow] = useState(() => new Date())
@@ -55,6 +54,13 @@ export default function CalendarView({ appointments, availability, onSlotClick, 
     const first = view === 'week' ? startOfWeek(anchor) : anchor
     return Array.from({ length: dayCount }, (_, i) => addDays(first, i))
   }, [anchor, view, dayCount])
+
+  // Tell the dashboard which dates are on screen so it loads just those appointments
+  const firstKey = toDateKey(days[0])
+  const lastKey = toDateKey(days[days.length - 1])
+  useEffect(() => {
+    onRangeChange?.(firstKey, lastKey)
+  }, [firstKey, lastKey, onRangeChange])
 
   // Visible hours: cover every open period and appointment, default 8 AM – 8 PM
   const [gridStart, gridEnd] = useMemo(() => {
@@ -123,7 +129,7 @@ export default function CalendarView({ appointments, availability, onSlotClick, 
       </div>
 
       {/* ── Grid ── */}
-      <div className="adm-cal-scroll">
+      <div className={`adm-cal-scroll${loading ? ' is-loading' : ''}`} aria-busy={loading || undefined}>
         <div className={`adm-cal-grid adm-cal-grid--${view}`} style={{ '--days': dayCount }}>
           {/* Header row */}
           <div className="adm-cal-corner" />
@@ -184,7 +190,6 @@ export default function CalendarView({ appointments, availability, onSlotClick, 
 
                 {/* Appointments */}
                 {dayAppts.map(({ appt, lane, lanes }) => {
-                  const treatment = treatmentOptions.find((t) => t.id === appt.serviceId)
                   const short = appt.durationMinutes < 45
                   return (
                     <button
@@ -204,7 +209,7 @@ export default function CalendarView({ appointments, availability, onSlotClick, 
                       <span className="adm-cal-appt-name">
                         {appt.firstName} {appt.lastName}
                       </span>
-                      {!short && treatment && <span className="adm-cal-appt-svc">{treatment.name}</span>}
+                      {!short && appt.serviceName && <span className="adm-cal-appt-svc">{appt.serviceName}</span>}
                       {!short && appt.addOnIds.length > 0 && (
                         <span className="adm-cal-appt-svc">+ {appt.addOnIds.length} add-on{appt.addOnIds.length > 1 ? 's' : ''}</span>
                       )}
@@ -222,9 +227,9 @@ export default function CalendarView({ appointments, availability, onSlotClick, 
         </div>
       </div>
 
-      {appointments.length === 0 && (
+      {!loading && appointments.length === 0 && (
         <p className="adm-cal-empty">
-          No appointments yet. Tap an open time on the calendar or use “New appointment” to add one.
+          No appointments in this range. Tap an open time on the calendar or use “New appointment” to add one.
         </p>
       )}
     </section>

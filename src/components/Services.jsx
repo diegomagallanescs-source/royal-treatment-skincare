@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { bookLinkProps } from '../config'
 
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 
 const services = [
   {
@@ -103,7 +103,7 @@ export default function Services() {
               </div>
               <span className="service-duration">{s.duration}</span>
               <p className="service-desc">{s.description}</p>
-              <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="service-book-link">
+              <a {...bookLinkProps()} className="service-book-link">
                 Book this service →
               </a>
             </div>
@@ -114,7 +114,7 @@ export default function Services() {
           <p style={{ color: 'var(--gray)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
             Not sure which treatment is right for you?
           </p>
-          <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          <a {...bookLinkProps()} className="btn-primary">
             Book a Free Consultation
           </a>
         </div>

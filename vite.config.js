@@ -6,7 +6,8 @@ export default defineConfig({
   server: {
     // Same-origin API calls in dev so the HTTP-only admin cookie just works
     proxy: {
-      '/api': 'http://localhost:5080',
+      // Only API calls. Not plain '/api': that would also catch source files under the repo's api/ folder.
+      '/api/v1': 'http://localhost:5080',
     },
   },
 })

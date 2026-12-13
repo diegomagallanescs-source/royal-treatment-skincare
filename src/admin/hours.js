@@ -1,4 +1,4 @@
-import { timeToMinutes, toDateKey } from './dateUtils'
+import { timeToMinutes, toDateKey } from '../utils/dateUtils'
 
 /**
  * Opening hours for one date: a date override wins over the weekly hours.

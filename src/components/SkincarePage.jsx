@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { monthlyContent } from '../monthlyContent'
+import { bookLinkProps } from '../config'
 
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 
 const CONCERNS = [
   {
@@ -408,9 +408,7 @@ export default function SkincarePage() {
             </div>
             <div className="skincare-cta-buttons">
               <a
-                href={BOOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...bookLinkProps()}
                 className="btn-primary"
               >
                 Book a Free Consultation

@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ApiError,
   createAppointment,
   deleteAppointment,
+  getAdminCatalog,
   getAvailability,
   getSession,
   listAppointments,
   saveAvailability,
   updateAppointment,
 } from './api'
-import { toDateKey } from './dateUtils'
+import { toDateKey } from '../utils/dateUtils'
+import { STUDIO_PHONE } from '../config'
 import CalendarView from './CalendarView'
 import AppointmentModal from './AppointmentModal'
 import AvailabilityEditor from './AvailabilityEditor'
@@ -21,27 +23,81 @@ const TABS = [
 
 export default function AdminDashboard({ username, onLogout, onSessionExpired }) {
   const [tab, setTab] = useState('calendar')
-  const [appointments, setAppointments] = useState([])
+  const [catalog, setCatalog] = useState(null)
   const [availability, setAvailability] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [range, setRange] = useState(null) // { from, to } visible on the calendar
+  const [appointments, setAppointments] = useState([])
+  const [apptStatus, setApptStatus] = useState('idle') // idle | loading | error
   const [modal, setModal] = useState(null) // null | appointment | { date, startMinutes }
   const [toast, setToast] = useState('')
+  const latestRange = useRef(null)
 
-  useEffect(() => {
-    Promise.all([listAppointments(), getAvailability()]).then(([appts, avail]) => {
-      setAppointments(appts)
-      setAvailability(avail)
-    })
-  }, [])
+  // Any 401 means the cookie expired: go back to the login screen
+  const guard = useCallback(
+    (err) => {
+      if (err instanceof ApiError && err.status === 401) onSessionExpired()
+      throw err
+    },
+    [onSessionExpired],
+  )
 
-  // Re-check the session when the tab regains focus (cookie may have expired)
-  useEffect(() => {
-    const onFocus = () =>
-      getSession().catch((err) => {
-        if (err instanceof ApiError && err.status === 401) onSessionExpired()
+  const loadBase = useCallback(() => {
+    setLoadError('')
+    Promise.all([getAdminCatalog(), getAvailability()])
+      .then(([cat, avail]) => {
+        setCatalog(cat)
+        setAvailability(avail)
       })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) return onSessionExpired()
+        setLoadError(err.message)
+      })
+  }, [onSessionExpired])
+
+  useEffect(loadBase, [loadBase])
+
+  const loadAppointments = useCallback(
+    async (r = latestRange.current, quiet = false) => {
+      if (!r) return
+      if (!quiet) setApptStatus('loading')
+      try {
+        const list = await listAppointments(r.from, r.to)
+        // Ignore a slow response for a range the admin already navigated away from
+        if (latestRange.current === r) {
+          setAppointments(list)
+          setApptStatus('idle')
+        }
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) return onSessionExpired()
+        if (latestRange.current === r) setApptStatus('error')
+      }
+    },
+    [onSessionExpired],
+  )
+
+  const handleRangeChange = useCallback(
+    (from, to) => {
+      const r = { from, to }
+      latestRange.current = r
+      setRange(r)
+      loadAppointments(r)
+    },
+    [loadAppointments],
+  )
+
+  // Re-check the session and refresh the calendar when the tab regains focus
+  useEffect(() => {
+    const onFocus = () => {
+      getSession()
+        .then(() => loadAppointments(latestRange.current, true))
+        .catch((err) => {
+          if (err instanceof ApiError && err.status === 401) onSessionExpired()
+        })
+    }
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
-  }, [onSessionExpired])
+  }, [onSessionExpired, loadAppointments])
 
   const closeModal = useCallback(() => setModal(null), [])
 
@@ -50,30 +106,43 @@ export default function AdminDashboard({ username, onLogout, onSessionExpired })
     setTimeout(() => setToast(''), 2500)
   }, [])
 
+  // Errors are re-thrown so the modal can show them next to the form
   const handleSave = async (data) => {
-    if (modal?.id) {
-      const updated = await updateAppointment(modal.id, data)
-      setAppointments((list) => list.map((a) => (a.id === updated.id ? updated : a)))
-      flash('Appointment updated')
-    } else {
-      const created = await createAppointment(data)
-      setAppointments((list) => [...list, created])
-      flash('Appointment added')
+    try {
+      if (modal?.id) {
+        await updateAppointment(modal.id, data)
+        flash('Appointment updated')
+      } else {
+        await createAppointment(data)
+        flash('Appointment added')
+      }
+    } catch (err) {
+      guard(err)
     }
     setModal(null)
+    loadAppointments(latestRange.current, true)
   }
 
   const handleDelete = async (id) => {
-    await deleteAppointment(id)
+    try {
+      await deleteAppointment(id)
+    } catch (err) {
+      guard(err)
+    }
     setAppointments((list) => list.filter((a) => a.id !== id))
     setModal(null)
     flash('Appointment deleted')
   }
 
   const handleSaveAvailability = async (next) => {
-    const saved = await saveAvailability(next)
-    setAvailability(saved)
-    flash('Hours saved')
+    try {
+      const saved = await saveAvailability(next)
+      setAvailability(saved)
+      flash('Hours saved')
+    } catch (err) {
+      // The editor keeps the draft and shows the error; saving again is safe
+      guard(err)
+    }
   }
 
   return (
@@ -105,21 +174,37 @@ export default function AdminDashboard({ username, onLogout, onSessionExpired })
         </div>
       </header>
 
-      <div className="adm-preview-note">
-        Preview mode: appointments and hours aren’t saved to the server yet, so they reset when you refresh.
-      </div>
-
       <main className="adm-main">
-        {!availability ? (
+        {loadError ? (
+          <div className="adm-card adm-load-error" role="alert">
+            <h2>Couldn’t load the admin data</h2>
+            <p className="adm-muted">{loadError} Check your connection and try again.</p>
+            <button className="adm-btn adm-btn-primary" onClick={loadBase}>
+              Try again
+            </button>
+          </div>
+        ) : !availability || !catalog ? (
           <p className="adm-muted">Loading…</p>
         ) : tab === 'calendar' ? (
-          <CalendarView
-            appointments={appointments}
-            availability={availability}
-            onNew={() => setModal({ date: toDateKey(new Date()), startMinutes: null })}
-            onSlotClick={(date, startMinutes) => setModal({ date, startMinutes })}
-            onAppointmentClick={(appt) => setModal(appt)}
-          />
+          <>
+            {apptStatus === 'error' && (
+              <div className="adm-error adm-banner" role="alert">
+                Couldn’t load appointments for this range.{' '}
+                <button className="adm-link" onClick={() => loadAppointments(range)}>
+                  Retry
+                </button>
+              </div>
+            )}
+            <CalendarView
+              appointments={appointments}
+              availability={availability}
+              loading={apptStatus === 'loading'}
+              onRangeChange={handleRangeChange}
+              onNew={() => setModal({ date: toDateKey(new Date()), startMinutes: null })}
+              onSlotClick={(date, startMinutes) => setModal({ date, startMinutes })}
+              onAppointmentClick={(appt) => setModal(appt)}
+            />
+          </>
         ) : (
           <AvailabilityEditor
             key={JSON.stringify(availability)}
@@ -129,11 +214,13 @@ export default function AdminDashboard({ username, onLogout, onSessionExpired })
         )}
       </main>
 
-      {modal && (
+      {modal && catalog && (
         <AppointmentModal
           initial={modal}
+          catalog={catalog}
           appointments={appointments}
           availability={availability}
+          supportPhone={STUDIO_PHONE}
           onSave={handleSave}
           onDelete={handleDelete}
           onClose={closeModal}

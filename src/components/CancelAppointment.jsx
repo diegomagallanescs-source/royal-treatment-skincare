@@ -1,4 +1,4 @@
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
+import { ONLINE_BOOKING, STUDIO_PHONE, STUDIO_PHONE_TEL, bookLinkProps } from '../config'
 
 export default function CancelAppointment() {
   return (
@@ -15,6 +15,14 @@ export default function CancelAppointment() {
             you will receive a confirmation email for your cancellation. Thank you — we
             look forward to serving you at a later date!
           </p>
+
+          {ONLINE_BOOKING && (
+            <p className="cancel-page-intro cancel-online-note">
+              <strong>Booked on our website?</strong> Open the private link from your
+              confirmation screen (it’s also in the calendar invite) to cancel instantly,
+              up to 24 hours before your appointment.
+            </p>
+          )}
 
           <div className="cancel-contact-cards">
 
@@ -47,7 +55,7 @@ export default function CancelAppointment() {
               <div className="cancel-contact-item">
                 <span className="cancel-contact-icon">✆</span>
                 <span>
-                  <a href="tel:9096355124">(909) 635-5124</a>
+                  <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE}</a>
                 </span>
               </div>
             </div>
@@ -60,9 +68,7 @@ export default function CancelAppointment() {
           </p>
 
           <a
-            href={BOOK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...bookLinkProps()}
             className="btn-primary"
           >
             Book a New Appointment

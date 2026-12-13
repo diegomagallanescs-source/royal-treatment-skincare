@@ -1,8 +1,8 @@
 import { useState, useRef } from 'react'
 import { monthlyContent } from '../monthlyContent' // skincareSpotlight moved to SkincarePage
+import { bookLinkProps } from '../config'
 
 const GIFT_URL = 'https://www.royaltreatmentskincare.net/gift-card'
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 
 const brandColors = {
   'GLO':                  { bg: '#EEE8F5', text: '#6B4FA0' },
@@ -95,9 +95,7 @@ export default function Products({ navigate }) {
                   View Product
                 </a>
                 <a
-                  href={BOOK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...bookLinkProps()}
                   className="btn-outline"
                 >
                   Book a Facial

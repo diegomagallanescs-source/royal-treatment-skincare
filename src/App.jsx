@@ -3,6 +3,9 @@ import './App.css'
 
 // Admin is loaded only when someone visits /rt-admin, so it isn't in the public bundle
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+// Booking pages are loaded on demand too
+const BookingPage = lazy(() => import('./booking/BookingPage'))
+const ManageBooking = lazy(() => import('./booking/ManageBooking'))
 
 import MonthlyBanner from './components/MonthlyBanner'
 import Navbar from './components/Navbar'
@@ -41,6 +44,8 @@ function ScrollTopButton() {
 function getPageFromHash() {
   const hash = window.location.hash
   if (hash === '#/rt-admin' || window.location.pathname.replace(/\/$/, '') === '/rt-admin') return 'admin'
+  if (hash.startsWith('#/booking/')) return 'manage'
+  if (hash === '#/book' || hash.startsWith('#/book?')) return 'book'
   if (hash === '#/products') return 'products'
   if (hash === '#/cancel') return 'cancel'
   if (hash === '#/services') return 'services'
@@ -50,6 +55,8 @@ function getPageFromHash() {
 
 export default function App() {
   const [page, setPage] = useState(getPageFromHash)
+  // Changes on every navigation, so clicking "Book" while on the booking page starts fresh
+  const [routeKey, setRouteKey] = useState(() => window.location.hash)
 
   const navigate = (to) => {
     window.location.hash = to === 'home' ? '' : `#/${to}`
@@ -57,7 +64,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    const handleHash = () => setPage(getPageFromHash())
+    const handleHash = () => {
+      setPage(getPageFromHash())
+      setRouteKey(window.location.hash)
+    }
     window.addEventListener('hashchange', handleHash)
     return () => window.removeEventListener('hashchange', handleHash)
   }, [])
@@ -81,7 +91,15 @@ export default function App() {
       <MonthlyBanner />
       <Navbar navigate={navigate} currentPage={page} />
 
-      {page === 'products' ? (
+      {page === 'book' ? (
+        <Suspense fallback={<div className="page-loading" />}>
+          <BookingPage key={routeKey} />
+        </Suspense>
+      ) : page === 'manage' ? (
+        <Suspense fallback={<div className="page-loading" />}>
+          <ManageBooking key={routeKey} />
+        </Suspense>
+      ) : page === 'products' ? (
         <Products navigate={navigate} />
       ) : page === 'cancel' ? (
         <CancelAppointment />

@@ -1402,6 +1402,13 @@
   color: var(--gray);
   line-height: 1.78;
   flex: 1;
+  white-space: pre-line; /* descriptions use line breaks and • bullets */
+}
+
+.svc-addon-note {
+  font-size: 0.75rem;
+  color: var(--gray-light);
+  font-style: italic;
 }
 
 .svc-card-footer {

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { bookLinkProps } from '../config'
 
-const BOOK_URL = 'https://www.royaltreatmentskincare.net/book-online'
 
 const PRINCIPLES = [
   {
@@ -69,9 +69,7 @@ export default function Philosophy() {
         {/* Footer CTA */}
         <div className="philosophy-footer fade-in">
           <a
-            href={BOOK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...bookLinkProps()}
             className="btn-primary"
           >
             Book a Free Consultation

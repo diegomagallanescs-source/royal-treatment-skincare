@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { addOnOptions, totalMinutes, treatmentOptions } from './api'
-import { formatClock, formatDuration, fromDateKey, minutesToTime, timeToMinutes } from './dateUtils'
+import { totalMinutes } from './api'
+import { formatClock, formatDuration, fromDateKey, minutesToTime, timeToMinutes } from '../utils/dateUtils'
 import { hoursForDate, overlaps } from './hours'
 
 const NAME_RE = /^[\p{L}][\p{L}\p{M}' .-]{0,49}$/u
@@ -16,7 +16,7 @@ function formatPhone(raw) {
  * Create / edit an appointment.
  * `initial` is either an existing appointment (edit) or { date, startMinutes } (new).
  */
-export default function AppointmentModal({ initial, appointments, availability, onSave, onDelete, onClose }) {
+export default function AppointmentModal({ initial, catalog, appointments, availability, supportPhone, onSave, onDelete, onClose }) {
   const isEdit = Boolean(initial?.id)
 
   const [form, setForm] = useState(() => ({
@@ -32,6 +32,21 @@ export default function AppointmentModal({ initial, appointments, availability, 
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [allowOutsideHours, setAllowOutsideHours] = useState(false)
+  const [serverError, setServerError] = useState('')
+
+  // Turn an API failure into field messages or one message at the top of the footer
+  const showApiError = (err) => {
+    if (err.code === 'VALIDATION_FAILED' && err.fields) {
+      const { startTime, ...rest } = err.fields
+      setErrors(startTime ? { ...rest, time: startTime } : rest)
+      setServerError('')
+    } else if (err.isUnexpected) {
+      setServerError('Couldn’t save: the server didn’t respond. Check your internet connection and try again.')
+    } else {
+      setServerError(err.message)
+    }
+  }
 
   // Close on Escape
   useEffect(() => {
@@ -53,7 +68,7 @@ export default function AppointmentModal({ initial, appointments, availability, 
     }))
 
   const serviceId = form.serviceId === '' ? null : Number(form.serviceId)
-  const duration = serviceId ? totalMinutes(serviceId, form.addOnIds) : 0
+  const duration = serviceId ? totalMinutes(catalog, serviceId, form.addOnIds) : 0
   const startMinutes = form.time ? timeToMinutes(form.time) : null
 
   // Live hints: outside opening hours (warning) and overlap (blocking)
@@ -89,6 +104,7 @@ export default function AppointmentModal({ initial, appointments, availability, 
     if (Object.keys(e).length) return
 
     setSaving(true)
+    setServerError('')
     try {
       await onSave({
         firstName: form.firstName.trim(),
@@ -100,7 +116,23 @@ export default function AppointmentModal({ initial, appointments, availability, 
         startMinutes,
         durationMinutes: duration,
         notes: form.notes.trim(),
+        allowOutsideHours: outsideHours && allowOutsideHours,
       })
+    } catch (err) {
+      showApiError(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    setSaving(true)
+    setServerError('')
+    try {
+      await onDelete(initial.id)
+    } catch (err) {
+      showApiError(err)
+      setConfirmDelete(false)
     } finally {
       setSaving(false)
     }
@@ -151,7 +183,7 @@ export default function AppointmentModal({ initial, appointments, availability, 
             <span>Treatment</span>
             <select value={form.serviceId} onChange={set('serviceId')}>
               <option value="">Choose a treatment…</option>
-              {treatmentOptions.map((t) => (
+              {catalog.treatments.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} · {formatDuration(t.minutes)} · {t.price}
                 </option>
@@ -162,7 +194,7 @@ export default function AppointmentModal({ initial, appointments, availability, 
 
           <fieldset className="adm-field adm-addons">
             <legend>Add-ons</legend>
-            {addOnOptions.map((a) => (
+            {catalog.addOns.map((a) => (
               <label key={a.id} className="adm-check">
                 <input type="checkbox" checked={form.addOnIds.includes(a.id)} onChange={() => toggleAddOn(a.id)} />
                 <span>{a.name}</span>
@@ -209,7 +241,13 @@ export default function AppointmentModal({ initial, appointments, availability, 
             </p>
           )}
           {!conflict && outsideHours && (
-            <p className="adm-warning">Heads up: this is outside your open hours for that day.</p>
+            <div className="adm-warning">
+              <p>Heads up: this is outside your open hours for that day.</p>
+              <label className="adm-inline-check">
+                <input type="checkbox" checked={allowOutsideHours} onChange={(e) => setAllowOutsideHours(e.target.checked)} />
+                <span>Book it anyway</span>
+              </label>
+            </div>
           )}
 
           <label className="adm-field">
@@ -217,6 +255,11 @@ export default function AppointmentModal({ initial, appointments, availability, 
             <textarea rows={2} value={form.notes} onChange={set('notes')} maxLength={500} />
             {errors.notes && <small className="adm-field-error">{errors.notes}</small>}
           </label>
+          {serverError && (
+            <p className="adm-error" role="alert">
+              {serverError}
+            </p>
+          )}
         </div>
 
         <footer className="adm-modal-foot">
@@ -224,8 +267,8 @@ export default function AppointmentModal({ initial, appointments, availability, 
             (confirmDelete ? (
               <div className="adm-confirm">
                 <span>Delete this appointment?</span>
-                <button type="button" className="adm-btn adm-btn-danger" onClick={() => onDelete(initial.id)}>
-                  Yes, delete
+                <button type="button" className="adm-btn adm-btn-danger" onClick={handleDelete} disabled={saving}>
+                  {saving ? 'Deleting…' : 'Yes, delete'}
                 </button>
                 <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setConfirmDelete(false)}>
                   Keep
