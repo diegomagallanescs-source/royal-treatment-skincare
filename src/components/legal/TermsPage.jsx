@@ -135,6 +135,16 @@ export default function TermsPage() {
           {STUDIO_NAME}
           <br />
           Phone: <a href={STUDIO_PHONE_TEL}>{STUDIO_PHONE}</a>
+        </p>
+
+        <h2 id="cancellations">Cancellations</h2>
+        <p>
+          To cancel or change an appointment, please contact our bookings manager with your name and confirmation code:
+        </p>
+        <p>
+          Diego Magallanes
+          <br />
+          Text: <a href={BOOKINGS_SMS}>{BOOKINGS_TEXT}</a>
           <br />
           Email: <a href={`mailto:${BOOKINGS_EMAIL}`}>{BOOKINGS_EMAIL}</a>
         </p>
