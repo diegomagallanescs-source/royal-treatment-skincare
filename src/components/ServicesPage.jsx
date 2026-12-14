@@ -2,6 +2,7 @@ import { useState } from 'react'
 import useCatalog from '../hooks/useCatalog'
 import BookLink from './BookLink'
 import { blurb } from '../booking/format'
+import { servicePhoto } from '../data/servicePhotos'
 import { STUDIO_PHONE, STUDIO_PHONE_TEL, serviceHref } from '../config'
 
 export default function ServicesPage() {
@@ -94,10 +95,18 @@ export default function ServicesPage() {
 }
 
 function ServiceCard({ svc }) {
+  const photo = servicePhoto(svc)
   return (
     <article
       className={`svc-card${svc.isAddOn ? ' svc-card--addon' : ''}${svc.isFeatured ? ' svc-card--featured' : ''}`}
     >
+      {/* Photo links to the service's own page, like "Read more" */}
+      {photo && (
+        <a href={serviceHref(svc.id)} className={`svc-photo${photo.whole ? ' whole' : ''}`} tabIndex={-1} aria-hidden="true">
+          <img src={photo.url} alt="" loading="lazy" />
+        </a>
+      )}
+
       {svc.isFeatured && <span className="svc-featured-badge">✦ Facial of the Month</span>}
 
       {/* Card top: name + duration */}

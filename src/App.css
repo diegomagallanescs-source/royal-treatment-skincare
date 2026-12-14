@@ -1518,6 +1518,31 @@
   white-space: pre-line; /* descriptions use line breaks and • bullets */
 }
 
+.svc-photo {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--cream-medium);
+}
+
+.svc-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.svc-photo.whole img { object-fit: contain; }
+.svc-card:hover .svc-photo img { transform: scale(1.03); }
+
+/* The featured card spans the whole row, so its photo is a wide banner */
+.svc-card--featured .svc-photo { aspect-ratio: auto; height: 300px; }
+
+@media (max-width: 600px) {
+  .svc-card--featured .svc-photo { height: 220px; }
+}
+
 .svc-sub {
   font-size: 0.875rem;
   line-height: 1.6;

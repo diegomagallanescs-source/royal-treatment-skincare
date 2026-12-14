@@ -46,8 +46,17 @@ const PHOTO_BY_ID = {
   42: 'micro-needling',
 }
 
+// Before-and-after and product shots: shown whole on cards, never cropped
+const SHOW_WHOLE = new Set([16, 23, 27, 28, 35, 36, 37, 38, 39, 40, 41])
+
 /** The service's photo, or null for a service added later that has none. */
 export function servicePhoto(service) {
   const file = PHOTO_BY_ID[service?.id]
-  return file ? { url: `/images/services/${file}.jpg`, alt: `${service.name} at Royal Treatment Skincare` } : null
+  return file
+    ? {
+        url: `/images/services/${file}.jpg`,
+        alt: `${service.name} at Royal Treatment Skincare`,
+        whole: SHOW_WHOLE.has(service.id),
+      }
+    : null
 }
