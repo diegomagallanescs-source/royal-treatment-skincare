@@ -666,3 +666,6 @@
   .bk-confirm-actions .bk-btn { width: 100%; }
   .bk-confirm-more { flex-direction: column; gap: 0.9rem; }
 }
+
+/* The picker manages its own scroll position when categories open and close */
+.bk-cats { overflow-anchor: none; }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import './booking.css'
 import useCatalog from '../hooks/useCatalog'
 import { createBooking } from '../api/booking'
@@ -403,6 +404,16 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
   const [open, setOpen] = useState(() => categories[0] ?? null)
   const featured = treatments.find((t) => t.isFeatured)
 
+  // Opening one category closes another. If the closed one was above, the page
+  // gets shorter and the tapped bar would jump off screen, so hold it in place.
+  const toggle = (e, cat) => {
+    const head = e.currentTarget
+    const before = head.getBoundingClientRect().top
+    flushSync(() => setOpen((current) => (current === cat ? null : cat)))
+    const moved = head.getBoundingClientRect().top - before
+    if (moved) window.scrollBy({ top: moved, behavior: 'instant' })
+  }
+
   return (
     <section className="bk-card" aria-labelledby="treat-title">
       <p className="bk-eyebrow">Step 1 · Treatment</p>
@@ -432,7 +443,7 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
           const isOpen = open === cat
           return (
             <div key={cat} className={`bk-cat${isOpen ? ' open' : ''}`}>
-              <button type="button" className="bk-cat-head" onClick={() => setOpen(isOpen ? null : cat)} aria-expanded={isOpen}>
+              <button type="button" className="bk-cat-head" onClick={(e) => toggle(e, cat)} aria-expanded={isOpen}>
                 <span>{cat}</span>
                 <svg className="bk-chevron" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
                   <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
