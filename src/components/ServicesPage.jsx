@@ -103,7 +103,7 @@ function ServiceCard({ svc }) {
       {/* Photo links to the service's own page, like "Read more" */}
       {photo && (
         <a href={serviceHref(svc.id)} className={`svc-photo${photo.whole ? ' whole' : ''}`} tabIndex={-1} aria-hidden="true">
-          <img src={photo.url} alt="" loading="lazy" />
+          <img src={photo.url} alt="" loading="lazy" style={{ objectPosition: photo.focus }} />
         </a>
       )}
 

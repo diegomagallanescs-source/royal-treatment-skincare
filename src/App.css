@@ -1520,7 +1520,7 @@
 
 .svc-photo {
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 8 / 3; /* half the height of a 4:3 photo, same width */
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--cream-medium);
@@ -1537,10 +1537,10 @@
 .svc-card:hover .svc-photo img { transform: scale(1.03); }
 
 /* The featured card spans the whole row, so its photo is a wide banner */
-.svc-card--featured .svc-photo { aspect-ratio: auto; height: 300px; }
+.svc-card--featured .svc-photo { aspect-ratio: auto; height: 170px; }
 
 @media (max-width: 600px) {
-  .svc-card--featured .svc-photo { height: 220px; }
+  .svc-card--featured .svc-photo { height: 130px; }
 }
 
 .svc-sub {
