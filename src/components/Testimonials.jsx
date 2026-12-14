@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-const MARISOL_IMG = 'https://static.wixstatic.com/media/2908e0_c34bfe7389c345d0a9fdeda7a31c7080~mv2.png'
-
 const reviews = [
   {
     name: 'Marisol Cervantes',
-    avatar: MARISOL_IMG,
+    avatar: null,
     text: 'Thank you for taking care of our faces — my siblings, mom, and I — in our time of need and restoring our confidence to feel beautiful, always.',
   },
   {
