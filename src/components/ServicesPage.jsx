@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import useCatalog from '../hooks/useCatalog'
 import BookLink from './BookLink'
+import { blurb } from '../booking/format'
 import { STUDIO_PHONE, STUDIO_PHONE_TEL, serviceHref } from '../config'
 
 export default function ServicesPage() {
@@ -104,6 +105,8 @@ function ServiceCard({ svc }) {
         <h3 className="svc-name">{svc.name}</h3>
         <span className="svc-duration">{svc.durationLabel}</span>
       </div>
+
+      {blurb(svc.description) && <p className="svc-sub">{blurb(svc.description)}</p>}
 
       {svc.isAddOn && <p className="svc-addon-note">Add to any facial when you book</p>}
 

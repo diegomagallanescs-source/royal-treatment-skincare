@@ -1518,6 +1518,12 @@
   white-space: pre-line; /* descriptions use line breaks and • bullets */
 }
 
+.svc-sub {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--gray);
+}
+
 .svc-addon-note {
   font-size: 0.75rem;
   color: var(--gray-light);

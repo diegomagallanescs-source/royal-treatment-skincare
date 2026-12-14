@@ -7,10 +7,10 @@ import { formatDuration } from '../utils/dateUtils'
  * skipping bullet lines and "Heading:" lines. Returns '' when there isn't one.
  */
 export function blurb(description, max = 105) {
-  const line = (description ?? '')
-    .split('\n')
-    .map((l) => l.trim())
-    .find((l) => l && !l.startsWith('•') && !l.endsWith(':'))
+  const lines = (description ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
+  // Descriptions that are only bullets (e.g. Kenalog) use the first bullet
+  const line =
+    lines.find((l) => !l.startsWith('•') && !l.endsWith(':')) ?? lines.find((l) => l.startsWith('•'))?.replace(/^•\s*/, '')
   if (!line) return ''
   const firstSentence = line.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? line
   const text = firstSentence.length >= 25 ? firstSentence : line

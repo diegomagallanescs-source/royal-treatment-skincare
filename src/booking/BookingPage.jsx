@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './booking.css'
 import useCatalog from '../hooks/useCatalog'
 import { createBooking } from '../api/booking'
-import { BOOKINGS_EMAIL, BOOKINGS_SMS, BOOKINGS_TEXT } from '../config'
+import { BOOKINGS_EMAIL, BOOKINGS_SMS, BOOKINGS_TEXT, serviceHref } from '../config'
 import AddOnSheet from './AddOnSheet'
 import DateTimePicker from './DateTimePicker'
 import Confirmation from './Confirmation'
@@ -396,14 +396,19 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
       <h2 id="treat-title" className="bk-h2">What would you like to book?</h2>
 
       {featured && (
-        <button type="button" className="bk-featured" onClick={() => onChoose(featured.id)}>
-          <span className="bk-featured-badge">✦ Facial of the Month</span>
-          <span className="bk-treat-name">{featured.name}</span>
-          {blurb(featured.description) && <span className="bk-treat-sub">{blurb(featured.description)}</span>}
-          <span className="bk-muted">
-            {featured.durationLabel} · {featured.priceLabel}
-          </span>
-        </button>
+        <div className="bk-featured">
+          <button type="button" className="bk-featured-main" onClick={() => onChoose(featured.id)}>
+            <span className="bk-featured-badge">✦ Facial of the Month</span>
+            <span className="bk-treat-name">{featured.name}</span>
+            {blurb(featured.description) && <span className="bk-treat-sub">{blurb(featured.description)}</span>}
+            <span className="bk-muted">
+              {featured.durationLabel} · {featured.priceLabel}
+            </span>
+          </button>
+          <a href={serviceHref(featured.id)} className="bk-readmore" aria-label={`Read more about ${featured.name}`}>
+            Read more
+          </a>
+        </div>
       )}
 
       <div className="bk-cats">
@@ -425,12 +430,8 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
                   {items.map((t) => {
                     const sub = blurb(t.description)
                     return (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          className={`bk-treat${selectedId === t.id ? ' selected' : ''}`}
-                          onClick={() => onChoose(t.id)}
-                        >
+                      <li key={t.id} className={`bk-treat-card${selectedId === t.id ? ' selected' : ''}`}>
+                        <button type="button" className="bk-treat" onClick={() => onChoose(t.id)}>
                           <span className="bk-treat-text">
                             <span className="bk-treat-name">{t.name}</span>
                             {sub && <span className="bk-treat-sub">{sub}</span>}
@@ -440,6 +441,9 @@ function TreatmentPicker({ catalog, treatments, selectedId, onChoose }) {
                             <span>{t.durationLabel}</span>
                           </span>
                         </button>
+                        <a href={serviceHref(t.id)} className="bk-readmore" aria-label={`Read more about ${t.name}`}>
+                          Read more
+                        </a>
                       </li>
                     )
                   })}
