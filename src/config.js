@@ -25,6 +25,9 @@ export function bookLinkProps(serviceId) {
   return { href: bookingHref(serviceId) }
 }
 
+/** Skin Consultation: free, no add-ons. */
+export const CONSULTATION_ID = 1
+
 /** A service's own page with photo and full description. */
 export function serviceHref(serviceId) {
   return `#/services/${serviceId}`

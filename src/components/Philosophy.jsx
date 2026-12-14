@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { bookLinkProps } from '../config'
+import { CONSULTATION_ID, bookLinkProps } from '../config'
 
 
 const PRINCIPLES = [
@@ -69,7 +69,7 @@ export default function Philosophy() {
         {/* Footer CTA */}
         <div className="philosophy-footer fade-in">
           <a
-            {...bookLinkProps()}
+            {...bookLinkProps(CONSULTATION_ID)}
             className="btn-primary"
           >
             Book a Free Consultation

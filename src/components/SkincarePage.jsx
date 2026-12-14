@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { monthlyContent } from '../monthlyContent'
-import { bookLinkProps } from '../config'
+import { CONSULTATION_ID, bookLinkProps } from '../config'
 
 
 const CONCERNS = [
@@ -407,7 +407,7 @@ export default function SkincarePage() {
             </div>
             <div className="skincare-cta-buttons">
               <a
-                {...bookLinkProps()}
+                {...bookLinkProps(CONSULTATION_ID)}
                 className="btn-primary"
               >
                 Book a Free Consultation

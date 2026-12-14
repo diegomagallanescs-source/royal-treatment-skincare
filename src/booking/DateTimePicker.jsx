@@ -11,7 +11,7 @@ const MAX_WEEKS_AHEAD = 13 // ~90 days, matches the API's booking window
  * Week / month calendar of open days, then the open start times for the chosen day.
  * Availability is display-only: the API re-checks everything when the booking is submitted.
  */
-export default function DateTimePicker({ serviceId, addOnIds, selectedDate, selectedTime, onSelect, notice, refreshKey }) {
+export default function DateTimePicker({ serviceId, addOnIds, selectedDate, selectedTime, onSelect, notice, refreshKey, stepNumber = 3 }) {
   const todayKey = toDateKey(new Date())
   const [view, setView] = useState('week')
   const [anchor, setAnchor] = useState(selectedDate || todayKey)
@@ -104,7 +104,7 @@ export default function DateTimePicker({ serviceId, addOnIds, selectedDate, sele
     <section className="bk-card bk-picker" aria-labelledby="pick-title">
       <div className="bk-picker-head">
         <div>
-          <p className="bk-eyebrow">Step 3 · Date &amp; time</p>
+          <p className="bk-eyebrow">Step {stepNumber} · Date &amp; time</p>
           <h2 id="pick-title" className="bk-h2">Choose a day</h2>
         </div>
         <div className="bk-segment" role="tablist" aria-label="Calendar view">

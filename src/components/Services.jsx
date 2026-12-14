@@ -1,78 +1,27 @@
 import { useEffect, useRef } from 'react'
-import { bookLinkProps } from '../config'
+import { CONSULTATION_ID, bookLinkProps, serviceHref } from '../config'
+import useCatalog from '../hooks/useCatalog'
 
-
-const services = [
-  {
-    name: 'Skin Consultation',
-    price: 'Free',
-    duration: '30 min',
-    description: 'A personalized skin analysis to understand your unique concerns and create a custom treatment plan.',
-  },
-  {
-    name: 'Acne Facial',
-    price: '$85',
-    duration: '1 hr',
-    description: 'A targeted deep-cleansing treatment designed to calm inflammation, clear congestion, and balance acne-prone skin.',
-  },
-  {
-    name: 'Cleansing Facial',
-    price: '$95',
-    duration: '1 hr',
-    description: 'A thorough purifying cleanse that removes impurities and leaves your complexion refreshed and revitalized.',
-  },
-  {
-    name: 'Vitamin C Facial',
-    price: '$100',
-    duration: '1 hr',
-    description: 'A brightening treatment packed with antioxidants to even skin tone, reduce dark spots, and restore luminosity.',
-  },
-  {
-    name: 'Microdermabrasion',
-    price: '$105',
-    duration: '1 hr',
-    description: 'A professional exfoliation treatment that resurfaces the skin, minimizes pores, and reveals a smoother texture.',
-  },
-  {
-    name: 'Oxygen Facial',
-    price: '$115',
-    duration: '1 hr',
-    description: 'Infuses the skin with pure oxygen and nourishing serums for an instant, luminous glow.',
-  },
-  {
-    name: 'Microcurrent Facial',
-    price: '$160',
-    duration: '1.5 hr',
-    description: 'A non-invasive lifting treatment that uses low-level electrical currents to tone, firm, and sculpt facial contours.',
-  },
-  {
-    name: 'Micro-Needling',
-    price: '$258',
-    duration: '1.5 hr',
-    description: 'Stimulates natural collagen production to reduce fine lines, acne scars, and uneven texture for visibly younger skin.',
-  },
-  {
-    name: 'Micro-Needling + Stem Cells',
-    price: '$350',
-    duration: '1.5 hr',
-    description: 'Advanced collagen induction therapy combined with regenerative stem cell growth factors for accelerated skin renewal.',
-  },
-  {
-    name: 'VI Peel Advanced',
-    price: '$252',
-    duration: '1 hr',
-    description: 'A medical-grade chemical peel that corrects signs of aging, hyperpigmentation, and sun damage at a cellular level.',
-  },
-  {
-    name: 'HIFU',
-    price: 'From $250',
-    duration: '2.5 hr',
-    description: 'High Intensity Focused Ultrasound delivers non-surgical skin tightening and lifting with zero downtime.',
-  },
+// The treatments highlighted on the home page. `id` is the real service: name,
+// price and duration come from the service list, so they never drift.
+const HIGHLIGHTS = [
+  { id: 1, description: 'A personalized skin analysis to understand your unique concerns and create a custom treatment plan.' },
+  { id: 2, description: 'A targeted deep-cleansing treatment designed to calm inflammation, clear congestion, and balance acne-prone skin.' },
+  { id: 6, description: 'A thorough purifying cleanse that removes impurities and leaves your complexion refreshed and revitalized.' },
+  { id: 8, description: 'A brightening treatment packed with antioxidants to even skin tone, reduce dark spots, and restore luminosity.' },
+  { id: 24, description: 'A professional exfoliation treatment that resurfaces the skin, minimizes pores, and reveals a smoother texture.' },
+  { id: 15, description: 'Infuses the skin with pure oxygen and nourishing serums for an instant, luminous glow.' },
+  { id: 17, description: 'A non-invasive lifting treatment that uses low-level electrical currents to tone, firm, and sculpt facial contours.' },
+  { id: 26, description: 'Stimulates natural collagen production to reduce fine lines, acne scars, and uneven texture for visibly younger skin.' },
+  { id: 27, description: 'Advanced collagen induction therapy combined with regenerative stem cell growth factors for accelerated skin renewal.' },
+  { id: 36, description: 'A medical-grade chemical peel that corrects signs of aging, hyperpigmentation, and sun damage at a cellular level.' },
+  { id: 31, description: 'High Intensity Focused Ultrasound delivers non-surgical skin tightening and lifting with zero downtime.' },
 ]
 
 export default function Services() {
   const ref = useRef(null)
+  const { catalog } = useCatalog()
+  const cards = HIGHLIGHTS.map((h) => ({ ...h, service: catalog.services.find((s) => s.id === h.id) })).filter((h) => h.service)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -95,15 +44,17 @@ export default function Services() {
         </div>
 
         <div className="services-grid">
-          {services.map((s, i) => (
-            <div key={s.name} className="service-card fade-in" style={{ transitionDelay: `${(i % 3) * 0.08}s` }}>
+          {cards.map(({ id, service: s, description }, i) => (
+            <div key={id} className="service-card fade-in" style={{ transitionDelay: `${(i % 3) * 0.08}s` }}>
               <div className="service-card-top">
-                <h3 className="service-name">{s.name}</h3>
-                <span className="service-price">{s.price}</span>
+                <h3 className="service-name">
+                  <a href={serviceHref(id)}>{s.name}</a>
+                </h3>
+                <span className="service-price">{s.priceCents === 0 && !s.priceFrom ? 'Free' : s.priceLabel.replace('Starting at', 'From')}</span>
               </div>
-              <span className="service-duration">{s.duration}</span>
-              <p className="service-desc">{s.description}</p>
-              <a {...bookLinkProps()} className="service-book-link">
+              <span className="service-duration">{s.durationLabel}</span>
+              <p className="service-desc">{description}</p>
+              <a {...bookLinkProps(id)} className="service-book-link">
                 Book this service →
               </a>
             </div>
@@ -114,7 +65,7 @@ export default function Services() {
           <p style={{ color: 'var(--gray)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
             Not sure which treatment is right for you?
           </p>
-          <a {...bookLinkProps()} className="btn-primary">
+          <a {...bookLinkProps(CONSULTATION_ID)} className="btn-primary">
             Book a Free Consultation
           </a>
         </div>

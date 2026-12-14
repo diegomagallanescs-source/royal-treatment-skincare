@@ -9,7 +9,8 @@ import Confirmation from './Confirmation'
 import CallUsPanel from './CallUsPanel'
 import { blurb, clock, longDate, newRequestKey, selectionTotals, shortDate } from './format'
 
-const STEPS = ['Treatment', 'Add-ons', 'Date & time', 'Your details']
+// The free consultation has no add-ons, so that step is skipped for it
+const allowsAddOns = (service) => service?.category !== 'Consultations'
 
 // Errors that mean "that time no longer works": send them back to pick another
 const TIME_PROBLEMS = new Set(['SLOT_UNAVAILABLE', 'OUTSIDE_HOURS', 'TOO_SOON', 'TOO_FAR_AHEAD', 'IN_THE_PAST'])
@@ -50,6 +51,14 @@ export default function BookingPage() {
   const treatments = useMemo(() => catalog.services.filter((s) => !s.isAddOn), [catalog])
   const service = catalog.services.find((s) => s.id === serviceId && !s.isAddOn) ?? null
   const totals = service ? selectionTotals(catalog, service.id, addOnIds) : null
+  const withAddOns = !service || allowsAddOns(service)
+  const steps = ['treatment', ...(withAddOns ? ['addons'] : []), 'datetime', 'details']
+  const stepLabels = { treatment: 'Treatment', addons: 'Add-ons', datetime: 'Date & time', details: 'Your details' }
+
+  // Arriving on the add-ons step with a service that has none: go straight to the calendar
+  useEffect(() => {
+    if (step === 'addons' && service && !allowsAddOns(service)) setStep('datetime')
+  }, [step, service])
 
   // A different choice is a different booking attempt: new idempotency key
   useEffect(() => {
@@ -81,7 +90,8 @@ export default function BookingPage() {
     setAddOnIds([])
     setDate(null)
     setTime(null)
-    setStep(catalog.services.some((s) => s.isAddOn) ? 'addons' : 'datetime')
+    const chosen = catalog.services.find((s) => s.id === id)
+    setStep(allowsAddOns(chosen) && catalog.services.some((s) => s.isAddOn) ? 'addons' : 'datetime')
   }
 
   const toggleAddOn = (id) =>
@@ -198,7 +208,7 @@ export default function BookingPage() {
     )
   }
 
-  const stepIndex = { treatment: 0, addons: 1, datetime: 2, details: 3 }[step] ?? 0
+  const stepIndex = Math.max(0, steps.indexOf(step))
 
   return (
     <main className="bk-page" ref={topRef}>
@@ -207,10 +217,10 @@ export default function BookingPage() {
           <p className="bk-eyebrow">Royal Treatment Skincare</p>
           <h1 className="bk-title">Book an appointment</h1>
           <ol className="bk-steps" aria-label="Booking progress">
-            {STEPS.map((label, i) => (
-              <li key={label} className={i < stepIndex ? 'done' : i === stepIndex ? 'current' : ''} aria-current={i === stepIndex ? 'step' : undefined}>
+            {steps.map((key, i) => (
+              <li key={key} className={i < stepIndex ? 'done' : i === stepIndex ? 'current' : ''} aria-current={i === stepIndex ? 'step' : undefined}>
                 <span className="bk-step-num">{i < stepIndex ? '✓' : i + 1}</span>
-                <span className="bk-step-label">{label}</span>
+                <span className="bk-step-label">{stepLabels[key]}</span>
               </li>
             ))}
           </ol>
@@ -241,13 +251,14 @@ export default function BookingPage() {
                 onSelect={pickTime}
                 notice={timeNotice}
                 refreshKey={refreshKey}
+                stepNumber={steps.indexOf('datetime') + 1}
               />
             )}
 
             {/* ── Step 4: details ── */}
             {service && step === 'details' && (
               <form className="bk-card bk-details" onSubmit={submit} noValidate aria-labelledby="details-title">
-                <p className="bk-eyebrow">Step 4 · Your details</p>
+                <p className="bk-eyebrow">Step {steps.indexOf('details') + 1} · Your details</p>
                 <h2 id="details-title" className="bk-h2">Who’s coming in?</h2>
                 <p className="bk-when">
                   {longDate(date)} at {clock(time)}{' '}
@@ -340,9 +351,11 @@ export default function BookingPage() {
                 <button type="button" className="bk-link" onClick={() => setStep('treatment')}>
                   Change treatment
                 </button>
-                <button type="button" className="bk-link" onClick={() => setStep('addons')}>
-                  {addOnIds.length ? 'Edit add-ons' : 'Add extras'}
-                </button>
+                {withAddOns && (
+                  <button type="button" className="bk-link" onClick={() => setStep('addons')}>
+                    {addOnIds.length ? 'Edit add-ons' : 'Add extras'}
+                  </button>
+                )}
               </div>
               {date && time && (
                 <p className="bk-summary-when">
@@ -361,7 +374,7 @@ export default function BookingPage() {
       </div>
 
       {/* ── Step 2: add-ons (sheet over the page) ── */}
-      {service && step === 'addons' && live && (
+      {service && step === 'addons' && withAddOns && live && (
         <AddOnSheet
           catalog={catalog}
           service={service}
