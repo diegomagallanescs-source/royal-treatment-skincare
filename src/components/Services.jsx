@@ -54,8 +54,8 @@ export default function Services() {
               </div>
               <span className="service-duration">{s.durationLabel}</span>
               <p className="service-desc">{description}</p>
-              <a {...bookLinkProps(id)} className="service-book-link">
-                Book this service →
+              <a href={serviceHref(id)} className="service-book-link" aria-label={`Read more about ${s.name}`}>
+                Read more →
               </a>
             </div>
           ))}
