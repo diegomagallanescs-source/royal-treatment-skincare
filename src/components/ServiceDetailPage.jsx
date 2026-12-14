@@ -66,15 +66,19 @@ export default function ServiceDetailPage() {
 
   return (
     <main className="sd-page">
-      {/* ── Photo header ── */}
-      <section className="sd-hero" style={{ backgroundImage: `url('${photo.url}')` }} role="img" aria-label={photo.alt}>
-        <div className="container sd-hero-inner">
-          <a href="#/services" className="sd-back">
-            ← All services
-          </a>
-          {service.isFeatured && <span className="svc-featured-badge">✦ Facial of the Month</span>}
-          <span className="sd-category">{service.category}</span>
-          <h1 className="sd-title">{service.name}</h1>
+      {/* ── Header: title beside the photo. The photo is never cropped, so
+              before-and-after pictures show both halves. ── */}
+      <section className="sd-hero">
+        <div className={`container sd-hero-inner${photo ? '' : ' no-photo'}`}>
+          <div>
+            <a href="#/services" className="sd-back">
+              ← All services
+            </a>
+            {service.isFeatured && <span className="svc-featured-badge">✦ Facial of the Month</span>}
+            <span className="sd-category">{service.category}</span>
+            <h1 className="sd-title">{service.name}</h1>
+          </div>
+          {photo && <img className="sd-photo" src={photo.url} alt={photo.alt} />}
         </div>
       </section>
 

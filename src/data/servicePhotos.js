@@ -1,20 +1,53 @@
-// Photos for the service pages, chosen by category. These are the same facial
-// photos already used on the home page, so they're known to load and match the site.
-const img = (id) => `https://images.unsplash.com/photo-${id}?w=1600&q=80&auto=format&fit=crop`
-
-const MASK_BRUSH = { url: img('1570172619644-dfd03ed5d881'), alt: 'Esthetician brushing a facial mask onto a client' }
-const WHITE_MASK = { url: img('1616394584738-fc6e612e71b9'), alt: 'Client relaxing with a facial mask' }
-const SERUM = { url: img('1515377905703-c4788e51af15'), alt: 'Professional skincare serum being applied' }
-
-const BY_CATEGORY = {
-  Consultations: WHITE_MASK,
-  Facials: MASK_BRUSH,
-  'Light Therapy': WHITE_MASK,
-  'Advanced Treatments': SERUM,
-  'Chemical Peels': MASK_BRUSH,
-  'Add-Ons': WHITE_MASK,
+// One photo per service, taken from the same service's page on the original
+// royaltreatmentskincare.net site. Files live in public/images/services/.
+// Some services share a photo there too (e.g. both Vitamin C facials).
+const PHOTO_BY_ID = {
+  1: 'skin-consultation',
+  2: 'acne-facial',
+  3: 'acne-facial-with-blue-light-therapy',
+  4: 'eye-peptides-collagen-treatment-add-on',
+  5: 'back-acne-treatment',
+  6: 'cleansing-facial',
+  7: 'cleansing-facial-for-men',
+  8: 'vitamin-c-facial',
+  9: 'vitamin-c-facial',
+  10: 'firm-skin-facial',
+  11: 'firm-skin-facial',
+  12: 'glo-and-rejuvenate-stamping-facial',
+  13: 'berry-bliss-facial',
+  14: 'pumpkin-peel-facial',
+  15: 'oxygen-facial',
+  16: 'radiofrequency-facial-with-red-light',
+  17: 'microcurrent-facial',
+  18: 'hydrofacial',
+  19: 'hydrofacial-with-radiofrequency',
+  20: 'glo-and-rejuvenate-stamping-facial',
+  21: 'light-therapy-add-on-to-any-facial',
+  22: 'light-therapy-add-on-to-any-facial',
+  23: 'co2-carboxy-therapy',
+  24: 'microdermabrasion-add-on-to-any-facial',
+  25: 'microdermabrasion-add-on-to-any-facial',
+  26: 'micro-needling',
+  27: 'micro-needling-with-stem-cells',
+  28: 'advanced-radiofrequency-microneedling',
+  29: 'dermaplaning',
+  30: 'dermaplaning',
+  31: 'high-intensity-focused-ultrasound',
+  32: 'jessner-peel',
+  33: 'salicylic-peel',
+  34: 'tca-peel',
+  35: 'vi-peel',
+  36: 'vi-peel-advanced',
+  37: 'vi-peel-precision-plus',
+  38: 'vi-peel-purify',
+  39: 'vi-peel-precision-peptides',
+  40: 'vi-peel-purify-with-precision-peptides',
+  41: 'kenalog-10-or-40',
+  42: 'micro-needling',
 }
 
+/** The service's photo, or null for a service added later that has none. */
 export function servicePhoto(service) {
-  return BY_CATEGORY[service?.category] ?? MASK_BRUSH
+  const file = PHOTO_BY_ID[service?.id]
+  return file ? { url: `/images/services/${file}.jpg`, alt: `${service.name} at Royal Treatment Skincare` } : null
 }

@@ -1600,28 +1600,30 @@
    SERVICE DETAIL PAGE
 ═══════════════════════════════════════════════ */
 .sd-hero {
-  position: relative;
-  min-height: 340px;
-  display: flex;
-  align-items: flex-end;
-  background-size: cover;
-  background-position: center 30%; /* keep faces in frame */
+  background: var(--charcoal);
   color: var(--white);
-}
-
-.sd-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 18, 32, 0.15) 0%, rgba(10, 18, 32, 0.78) 100%);
 }
 
 /* .container sets padding: 0 2rem later in index.css, so these need the extra class */
 .container.sd-hero-inner {
-  position: relative;
-  width: 100%;
-  padding-top: 5rem;
-  padding-bottom: 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.container.sd-hero-inner.no-photo { grid-template-columns: 1fr; }
+
+.sd-photo {
+  justify-self: center;
+  max-width: 100%;
+  max-height: 420px;
+  width: auto;
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
 }
 
 .sd-back {
@@ -1788,11 +1790,12 @@
 
 @media (max-width: 900px) {
   .container.sd-body { grid-template-columns: 1fr; gap: 2rem; padding-top: 2rem; }
+  .container.sd-hero-inner { grid-template-columns: 1fr; gap: 1.5rem; }
+  .sd-photo { max-height: 340px; }
   .sd-card { position: static; order: -1; }
 }
 
 @media (max-width: 600px) {
-  .sd-hero { min-height: 280px; }
   /* .container sets padding: 0 2rem later in index.css, so these need the extra class */
 .container.sd-hero-inner { padding-top: 4rem; padding-bottom: 1.75rem; }
   .sd-addon-grid { grid-template-columns: 1fr; }
